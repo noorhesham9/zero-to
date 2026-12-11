@@ -1,9 +1,8 @@
 import { test, expect } from "./fixtures.js";
+import { isMobileViewport, horizontalOverflow, PROJECTS } from "./helpers.js";
 
-// Smoke tests for the retained Phase 02.0 baseline. They describe current behaviour only,
-// not the future V3 experience. The network guard in fixtures.js applies to every test.
-
-const isMobileViewport = (page) => page.viewportSize().width <= 640;
+// Preserved functionality on the homepage (behaviour carried from the Phase 02.0/02.1 baseline
+// into the Phase 02.2 shell). The network guard in fixtures.js applies to every test.
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -19,35 +18,32 @@ test("homepage loads with the original logo and title", async ({ page }) => {
   }
 });
 
-test("renders every baseline section with its original heading", async ({ page }) => {
+test("renders the homepage sections in their original order with original headings", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Skip to main content" })).toHaveAttribute("href", "#main");
   await expect(page.getByRole("main")).toHaveAttribute("id", "main");
+  const ids = await page.locator("main > section[id]").evaluateAll((els) => els.map((el) => el.id));
+  expect(ids).toEqual(["home", "work", "about", "services", "contact"]);
   for (const [id, heading] of [
     ["home", "THIS IS OUR WORLD"],
     ["work", "Latest Projects"],
-    ["studio", "Discover The Journey Behind Our Brand"],
+    ["about", "Discover The Journey Behind Our Brand"],
     ["services", "Our Services"],
     ["contact", "Contact Form"],
   ]) {
-    await expect(page.locator(`section#${id}`)).toHaveCount(1);
-    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeAttached();
+    await expect(page.locator(`section#${id}`).getByRole("heading", { name: heading, exact: true })).toBeAttached();
   }
-  await expect(page.getByRole("heading", { name: "Our Customers Are Our Partners" })).toBeAttached();
+  // Philosophy is reached through About.
+  await expect(page.locator("#about #philosophy").getByRole("heading", { name: "Our Customers Are Our Partners" })).toBeAttached();
+  await expect(page.getByText(/Our clients are our partners/i)).toHaveCount(0);
   await expect(page.getByRole("contentinfo")).toBeVisible();
 });
 
-test("lists the four campaigns and loads their images when scrolled into view", async ({ page }) => {
+test("lists the four campaigns, loads their images on approach and links each to its project", async ({ page }) => {
   const cases = page.locator("#work article");
   await expect(cases).toHaveCount(4);
-  await expect(cases.getByRole("heading", { level: 3 })).toHaveText([
-    "IDEA ESTATE",
-    "Aghnam Aldera",
-    "efreshha w farfeshha",
-    "monstel",
-  ]);
+  await expect(cases.getByRole("heading", { level: 3 })).toHaveText(PROJECTS.map((p) => p.name));
   const images = page.locator("#work img");
-  // Lazy: no image source is assigned while the section is more than 300 px below the viewport
-  // (IntersectionObserver rootMargin). On short layouts the section starts inside that margin.
+  // Lazy: no image source is assigned while the section is more than 300 px below the viewport.
   const startsFar = await page.locator("#work").evaluate((el) => el.getBoundingClientRect().top > window.innerHeight + 300);
   if (startsFar) await expect(images.first()).not.toHaveAttribute("src", /.+/);
   for (const image of await images.all()) {
@@ -55,6 +51,9 @@ test("lists the four campaigns and loads their images when scrolled into view", 
     await expect(image).toHaveAttribute("src", /\/assets\/[a-z]+-[\w-]+\.webp$/);
     await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     await expect(image).toHaveAttribute("alt", /campaign artwork$/);
+  }
+  for (const [index, project] of PROJECTS.entries()) {
+    await expect(cases.nth(index).getByRole("link", { name: `View project: ${project.name}` })).toHaveAttribute("href", `/work/${project.slug}`);
   }
 });
 
@@ -66,60 +65,39 @@ test("shows the six original services and opens a disclosure", async ({ page }) 
   await summaries.first().click();
   await expect(first).toHaveAttribute("open", "");
   await expect(first.getByText("We develop high-quality, responsive websites")).toBeVisible();
-});
-
-test("navigation anchors move to their sections", async ({ page }) => {
-  const targets = [["Latest Projects", "work"], ["About Us", "studio"], ["Services", "services"]];
-  for (const [label, id] of targets) {
-    if (isMobileViewport(page)) await page.getByRole("button", { name: /Menu/ }).click();
-    await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: label }).click();
-    await expect(page).toHaveURL(new RegExp(`#${id}$`));
-    await expect.poll(() => page.locator(`#${id}`).evaluate((el) => Math.abs(el.getBoundingClientRect().top) < window.innerHeight)).toBe(true);
-  }
-  await page.getByRole("link", { name: /^Contact/ }).first().click();
-  await expect(page).toHaveURL(/#contact$/);
-});
-
-test("mobile menu opens, closes on Escape and returns focus", async ({ page }) => {
-  test.skip(!isMobileViewport(page), "The menu toggle exists only at mobile widths.");
-  const toggle = page.locator("button.menu-toggle"); // label switches between "Menu" and "Close"
-  const nav = page.locator("#site-nav");
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(nav).toBeHidden();
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(nav).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Philosophy" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(nav).toBeHidden();
-  await expect(toggle).toBeFocused();
-  // Outside pointer press also closes it.
-  await toggle.click();
-  await page.locator("#contact").click({ position: { x: 5, y: 5 } });
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Enter"); // the focused summary toggles with the keyboard too
+  await expect(first).not.toHaveAttribute("open", "");
 });
 
 test("showreel opens on demand and unmounts the video when closed", async ({ page }) => {
   const dialog = page.getByRole("dialog", { name: "Showreel" });
-  await expect(page.locator("video")).toHaveCount(0);
-  await page.getByRole("button", { name: "Play showreel" }).click();
+  await expect(page.locator("video")).toHaveCount(0); // no video at initial load
+  const opener = page.getByRole("button", { name: "Play showreel" });
+  await opener.click();
   await expect(dialog).toBeVisible();
   await expect(dialog.locator("video")).toHaveAttribute("src", "/home_video.mp4");
   await dialog.getByRole("button", { name: "Close showreel" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.locator("video")).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  // Escape closes it as well.
+  await opener.click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("video")).toHaveCount(0);
 });
 
-test("contact form renders the existing fields", async ({ page }) => {
+test("contact form renders the existing fields only", async ({ page }) => {
   const form = page.locator("#contact form");
   await expect(form.getByLabel("Name")).toHaveAttribute("required", "");
   await expect(form.getByLabel("Email")).toHaveAttribute("type", "email");
   await expect(form.getByLabel(/Phone Number/)).not.toHaveAttribute("required", "");
   await expect(form.getByLabel("Your Message")).toHaveAttribute("required", "");
   await expect(form.getByRole("button", { name: /Send message/ })).toBeEnabled();
-  // The empty status line is display:none on small screens, so query it by attribute.
-  await expect(form.locator('[role="status"]')).toBeAttached();
+  await expect(form.locator('[role="status"]')).toBeAttached(); // empty status is display:none
+  // Service selection and budget belong to Phase 09.
+  await expect(form.locator("input, textarea, select")).toHaveCount(4);
 });
 
 test("Pricing is absent from the page and the build", async ({ page, request }) => {
@@ -133,10 +111,9 @@ test("Pricing is absent from the page and the build", async ({ page, request }) 
 });
 
 test("no horizontal overflow at the tested viewport", async ({ page }) => {
-  for (const id of ["home", "work", "studio", "services", "contact"]) {
+  for (const id of ["home", "work", "about", "services", "contact"]) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, `overflow near #${id}`).toBeLessThanOrEqual(0);
+    expect(await horizontalOverflow(page), `overflow near #${id}`).toBeLessThanOrEqual(0);
   }
 });
 
@@ -148,5 +125,17 @@ test.describe("reduced motion", () => {
     expect(await position()).toBe("sticky");
     await page.emulateMedia({ reducedMotion: "reduce" });
     expect(await position()).toBe("static");
+  });
+
+  test("motion duration tokens collapse when reduced motion is requested", async ({ page }) => {
+    // The production build minifies the value (240ms → .24s), so compare milliseconds.
+    const duration = () => page.evaluate(() => {
+      const value = getComputedStyle(document.documentElement).getPropertyValue("--duration-base").trim();
+      return value.endsWith("ms") ? parseFloat(value) : parseFloat(value) * 1000;
+    });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    expect(await duration()).toBe(240);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await duration()).toBeLessThanOrEqual(0.01);
   });
 });

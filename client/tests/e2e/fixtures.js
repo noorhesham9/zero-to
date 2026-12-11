@@ -32,8 +32,11 @@ export const test = base.extend({
       });
       page.on("requestfailed", (request) => {
         const url = request.url();
-        // Media range requests are cancelled by the browser when the showreel closes.
-        if (url.startsWith(origin) && !url.endsWith(".mp4")) failed.push(`failed ${url} ${request.failure()?.errorText}`);
+        // The browser cancels media and image requests it no longer needs: video range requests
+        // when the showreel closes, and in-flight artwork when a client-side navigation leaves the
+        // page (net::ERR_ABORTED). Those cancellations are not failures; anything else is.
+        const cancelled = request.failure()?.errorText === "net::ERR_ABORTED" && ["image", "media"].includes(request.resourceType());
+        if (url.startsWith(origin) && !url.endsWith(".mp4") && !cancelled) failed.push(`failed ${url} ${request.failure()?.errorText}`);
       });
 
       const state = { blocked, failed, pageErrors };
