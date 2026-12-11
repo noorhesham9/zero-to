@@ -50,21 +50,19 @@ const ArcProgress = ({
   );
 };
 
-const NetflixDeepZoom = ({ startIntro }) => {
-  const [visible, setVisible] = React.useState(false);
+// Shown from first paint. When `ready` turns true it plays its zoom-out
+// and fade, then unmounts.
+const NetflixDeepZoom = ({ ready }) => {
+  const [visible, setVisible] = React.useState(true);
   const [Size, setSize] = useState(600);
 
   React.useEffect(() => {
-    if (startIntro) {
-      setVisible(true);
-      const timer = setTimeout(() => {
-        setVisible(false);
-      }, 8300); // 10 seconds
-      return () => clearTimeout(timer);
-    } else {
+    if (!ready) return;
+    const timer = setTimeout(() => {
       setVisible(false);
-    }
-  }, [startIntro]);
+    }, 3800); // zoom-out and fade finish
+    return () => clearTimeout(timer);
+  }, [ready]);
 
   useEffect(() => {
     const widthofWindow = window.innerWidth;
@@ -77,15 +75,14 @@ const NetflixDeepZoom = ({ startIntro }) => {
     return (
       <motion.div
         initial={{ opacity: 1, scale: 1 }}
-        animate={{ opacity: 0, scale: 150 }}
+        animate={ready ? { opacity: 0, scale: 150 } : { opacity: 1, scale: 1 }}
         transition={{
-          delay: 4.5,
           duration: 3,
           ease: "easeInOut",
           opacity: {
             duration: 1.5,
             ease: "easeInOut",
-            delay: 6,
+            delay: 1.5,
           },
         }}
         className={`deep-zoom-container`}

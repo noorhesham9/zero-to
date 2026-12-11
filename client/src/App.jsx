@@ -15,28 +15,33 @@ import Services from "./components/Servecies/Services";
 import ContactUs from "./components/contactUS/ContactUs";
 import BubblesScreenSaver from "./components/home/BubblesScreenSaver";
 import Intro from "./components/intro/intro";
-import Loading from "./components/Loading/Loading";
 import Pricing from "./components/Pricing/Pricing";
 
 function App() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [visitedSlides, setVisitedSlides] = useState(new Set()); // Store visited slides
-  const [isLoading, setIsLoading] = useState(true);
-  const [startIntro, setStartIntro] = useState(false);
+  // The intro ends once the page has loaded and has been shown for 1.5 s.
+  const [introReady, setIntroReady] = useState(false);
   // Section images load when their slide is reached, or in the background
   // a few seconds after the page has loaded, so they never delay first load.
   const [preloadImages, setPreloadImages] = useState(false);
   const loadImages = (index) => preloadImages || activeIndex >= index;
 
   useEffect(() => {
+    let loaded = false;
+    let minTimeElapsed = false;
+    const endIntroWhenReady = () => {
+      if (loaded && minTimeElapsed) setIntroReady(true);
+    };
+    const minTimer = setTimeout(() => {
+      minTimeElapsed = true;
+      endIntroWhenReady();
+    }, Math.max(0, 1500 - performance.now())); // 1.5 s from page open
+    let preloadTimer;
     const handleLoad = () => {
-      setStartIntro(true);
-      console.log("start intro");
-      setTimeout(() => {
-        setIsLoading(false);
-        console.log("end loading");
-      }, 500);
-      setTimeout(() => setPreloadImages(true), 3000);
+      loaded = true;
+      endIntroWhenReady();
+      preloadTimer = setTimeout(() => setPreloadImages(true), 3000);
     };
 
     if (document.readyState === "complete") {
@@ -46,6 +51,8 @@ function App() {
     }
 
     return () => {
+      clearTimeout(minTimer);
+      clearTimeout(preloadTimer);
       window.removeEventListener("load", handleLoad);
     };
   }, []);
@@ -88,8 +95,7 @@ function App() {
         backgroundColor: "#1e1e1e",
       }}
     >
-      {isLoading && <Loading />}
-      <Intro startIntro={startIntro} />
+      <Intro ready={introReady} />
       <Header
         goToSlide={goToSlide}
         sectionNames={sectionNames2}
