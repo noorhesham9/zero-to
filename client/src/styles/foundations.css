@@ -1,0 +1,115 @@
+/* Foundations (Phase 02.2): reset, base element styles, theme application, typography roles,
+   focus, selection and accessibility utilities. Uses semantic tokens only. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Native scrolling only: no scroll hijacking, no scroll snapping. */
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  min-height: var(--viewport-height);
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  background: var(--zt-origin-black);
+  color: var(--zt-editorial-white);
+}
+
+/* Every theme scope paints its own background and foreground. */
+[data-theme] { background-color: var(--color-bg); color: var(--color-fg); }
+
+h1, h2, h3, h4, p, dl, dd, figure, ul { margin: 0; }
+ul[role="list"] { list-style: none; padding: 0; }
+img, video { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button, summary { cursor: pointer; }
+a { color: var(--color-link); text-decoration: none; }
+a:hover { color: var(--color-link-hover); }
+
+h1, h2, h3, h4 {
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  text-wrap: balance;
+  /* Very large type with increased text size or zoom may not fit a narrow viewport: let a long
+     word break instead of pushing the document sideways ("anywhere" also lowers the
+     min-content width, which grid and flex items size against). */
+  overflow-wrap: anywhere;
+}
+
+/* Typography roles. */
+.type-display { font: var(--weight-display) var(--type-display) / var(--leading-tight) var(--font-display); letter-spacing: var(--tracking-display); text-transform: uppercase; }
+.type-hero { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--type-hero); line-height: var(--leading-tight); letter-spacing: var(--tracking-display); }
+.type-section { font-size: var(--type-section); line-height: 0.97; }
+.type-project { font-size: var(--type-project); line-height: 1; }
+.type-subheading { font-size: var(--type-subheading); line-height: 1.1; }
+.type-body-large { font-size: var(--type-body-large); line-height: var(--leading-body); }
+.type-body { font-size: var(--type-body); line-height: var(--leading-body); }
+.type-supporting { font-size: var(--type-supporting); line-height: 1.5; }
+.type-interactive { font-size: var(--type-interactive); font-weight: var(--weight-semibold); letter-spacing: 0.02em; }
+.type-caption { font-size: var(--type-caption); line-height: 1.4; }
+.type-technical, .eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--type-technical);
+  font-weight: var(--weight-semibold);
+  line-height: 1.45;
+  letter-spacing: var(--tracking-technical);
+  text-transform: uppercase;
+}
+
+/* Focus: always visible for keyboard users, themed per scope. */
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+/* Programmatic focus targets (route focus, skip link target) do not show a ring. */
+[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+main:focus, h1[tabindex="-1"]:focus { outline: none; }
+
+::selection { background: var(--color-selection-bg); color: var(--color-selection-fg); }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: calc(var(--space-3) + var(--safe-top));
+  left: calc(var(--space-4) + var(--safe-left));
+  z-index: var(--z-skip-link);
+  padding: var(--space-3) var(--space-4);
+  background: var(--zt-editorial-white);
+  color: var(--zt-origin-black);
+  font-weight: var(--weight-semibold);
+  border-radius: var(--radius-sm);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; color: var(--zt-origin-black); }
+
+/* Section scrolling lands below the sticky header. */
+[id] { scroll-margin-top: var(--header-height); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

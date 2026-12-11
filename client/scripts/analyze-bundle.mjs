@@ -7,8 +7,10 @@
 //   - emitted hashed assets (src imports) and copied public/ files, listed separately
 //   - total dist size (NOT the same as initial transfer)
 //   - npm packages present in the initial graph
-// It fails (exit 1) if a future cinematic or test-only package reaches the initial entry,
-// and flags (exit 2) an increase above the review threshold against bundle-baseline.json.
+// It fails (exit 1) if a future cinematic or test-only package reaches the initial entry or the
+// initial JS+CSS exceeds the hard budget (Phase 00: about 250 KB gzip), and flags (exit 2) an
+// increase above the review threshold against bundle-baseline.json.
+// Phase 02.2 added an approximate per-package attribution of the initial JavaScript.
 // Report: reports/bundle-report.json (git-ignored).
 
 import { build } from "vite";
@@ -45,6 +47,7 @@ await build({
           css: [...(output.viteMetadata?.importedCss ?? [])],
           assets: [...(output.viteMetadata?.importedAssets ?? [])],
           modules: Object.keys(output.modules),
+          moduleCode: Object.entries(output.modules).map(([id, info]) => [id, info.code ?? ""]),
         });
       }
     },
@@ -74,6 +77,18 @@ const initialChunks = [...initial].map((name) => byName.get(name));
 const initialJs = initialChunks.map((chunk) => sizeOf(chunk.fileName));
 const initialCss = [...new Set(initialChunks.flatMap((chunk) => chunk.css))].map(sizeOf);
 const dynamicChunks = chunks.filter((chunk) => !initial.has(chunk.fileName)).map((chunk) => sizeOf(chunk.fileName));
+// Approximate attribution: rendered code of each module in the initial chunks, grouped by
+// package (application source counted as "(app)"), gzipped per group. Group gzip sizes do not
+// add up exactly to the chunk size because compression works across the whole file.
+const groups = new Map();
+for (const chunk of initialChunks) {
+  for (const [id, code] of chunk.moduleCode) {
+    const key = packageOf(id) ?? (id.replace(/\\/g, "/").includes("/src/") ? "(app)" : "(other)");
+    groups.set(key, (groups.get(key) ?? "") + code);
+  }
+}
+const attribution = [...groups].map(([name, code]) => ({ name, raw: Buffer.byteLength(code), gzip: gzipSync(code, { level: 9 }).length }))
+  .sort((a, b) => b.gzip - a.gzip);
 const initialPackages = [...new Set(initialChunks.flatMap((chunk) => chunk.modules.map(packageOf)).filter(Boolean))].sort();
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
@@ -94,6 +109,7 @@ const report = {
     jsRaw: sum(initialJs, "raw"), jsGzip: sum(initialJs, "gzip"),
     cssRaw: sum(initialCss, "raw"), cssGzip: sum(initialCss, "gzip"),
     packages: initialPackages,
+    attribution,
   },
   dynamicChunks,
   emittedAssets,
@@ -110,6 +126,7 @@ console.log("\nInitial entry (loaded on first visit)");
 for (const item of [...initialJs, ...initialCss]) console.log(`  ${item.file.padEnd(34)} ${kb(item.raw).padStart(10)} raw  ${kb(item.gzip).padStart(10)} gzip-9`);
 console.log(`  JS + CSS gzip-9: ${kb(report.initial.jsCssGzip)}  (baseline ${kb(baseline.jsCssGzip)}, ${baseline.source})`);
 console.log(`  npm packages in initial graph: ${initialPackages.join(", ") || "none"}`);
+console.log(`  approximate attribution (gzip-9 per group): ${attribution.map((a) => `${a.name} ${kb(a.gzip)}`).join(", ")}`);
 console.log(`\nDynamic chunks: ${dynamicChunks.length ? dynamicChunks.map((c) => `${c.file} ${kb(c.gzip)} gzip`).join(", ") : "none"}`);
 console.log(`Emitted src assets (lazy images etc.): ${emittedAssets.length} files, ${kb(sum(emittedAssets, "raw"))}`);
 console.log(`Copied public/ files: ${publicCopied.length} files, ${kb(report.publicCopied.bytes)} (served on request, not preloaded)`);
@@ -121,9 +138,13 @@ if (leaked.length) {
   console.error(`FAIL: foundation or test packages in the initial entry: ${leaked.join(", ")}`);
   process.exit(1);
 }
+if (report.initial.jsCssGzip > baseline.hardBudgetJsCssGzip) {
+  console.error(`FAIL: initial JS+CSS gzip ${kb(report.initial.jsCssGzip)} exceeds the hard budget ${kb(baseline.hardBudgetJsCssGzip)}.`);
+  process.exit(1);
+}
 const increase = report.initial.jsCssGzip / baseline.jsCssGzip - 1;
 if (increase > baseline.reviewThreshold) {
   console.error(`REVIEW: initial JS+CSS gzip grew ${(increase * 100).toFixed(1)}% (threshold ${baseline.reviewThreshold * 100}%).`);
   process.exit(2);
 }
-console.log(`OK: no forbidden packages in the initial entry; change vs baseline ${(increase * 100).toFixed(2)}%.`);
+console.log(`OK: no forbidden packages in the initial entry; within the ${kb(baseline.hardBudgetJsCssGzip)} budget; change vs baseline ${(increase * 100).toFixed(2)}%.`);

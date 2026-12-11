@@ -1,0 +1,121 @@
+/* Persistent shell (Phase 02.2): layers, header, mobile menu, footer. */
+
+.app { position: relative; isolation: isolate; min-height: var(--viewport-height); display: flex; flex-direction: column; }
+
+/* Layer contract. The scene host is empty, fixed, full-viewport, behind the content, and it
+   never takes layout space or receives pointer events. */
+.layer--scene {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scene);
+  pointer-events: none;
+}
+.layer--content { position: relative; z-index: var(--z-content); flex: 1 0 auto; }
+
+/* Header (navigation / HUD layer). Minimal on desktop, logo + menu on mobile. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-navigation);
+  height: calc(var(--header-height) + var(--safe-top));
+  padding-top: var(--safe-top);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); height: 100%; }
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  color: var(--color-fg);
+  font-weight: 700;
+  font-size: 1.6875rem;
+  line-height: 1;
+  letter-spacing: -0.085em;
+}
+.wordmark:hover { color: var(--color-fg); }
+.wordmark img { width: 25px; height: 33px; object-fit: contain; }
+
+.nav-list { display: flex; align-items: center; gap: clamp(var(--space-4), 2.6vw, var(--space-7)); }
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-fg-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--type-technical);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-technical);
+}
+.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--color-fg); }
+.site-nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
+
+.menu-toggle {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--type-technical);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-technical);
+  text-transform: uppercase;
+}
+.menu-toggle span { font-size: 1.25rem; }
+
+/* Fullscreen mobile menu foundation (native modal dialog). No cinematic animation (later phase). */
+.menu-dialog {
+  width: 100vw;
+  max-width: none;
+  height: var(--viewport-height);
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--zt-origin-black);
+}
+.menu-panel { min-height: 100%; display: flex; flex-direction: column; padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); }
+.menu-top { display: flex; align-items: center; justify-content: space-between; height: var(--header-height); }
+.menu-nav { flex: 1; display: flex; align-items: center; }
+.menu-nav .nav-list { flex-direction: column; align-items: flex-start; gap: var(--space-2); width: 100%; }
+.menu-nav li { width: 100%; border-bottom: var(--border-width) solid var(--color-border); }
+.menu-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  width: 100%;
+  color: var(--color-fg);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: clamp(2rem, 11vw, 3.5rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.menu-nav a[aria-current="page"] { color: var(--color-accent-text); }
+
+@media (max-width: 767px) {
+  .site-nav { display: none; }
+  .menu-toggle { display: inline-flex; }
+  .wordmark { font-size: 1.5rem; }
+  .wordmark img { width: 20px; height: 27px; }
+}
+
+/* Footer. */
+.site-footer { position: relative; z-index: var(--z-content); border-top: var(--border-width) solid var(--color-border); }
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding-block: var(--space-5) calc(var(--space-5) + var(--safe-bottom));
+  font-size: var(--type-caption);
+  color: var(--color-fg-secondary);
+}
+.footer-inner a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--touch-target); color: var(--color-fg-secondary); }
+.footer-inner a:hover { color: var(--color-fg); text-decoration: underline; }
+.footer-links { display: flex; gap: var(--space-5); }

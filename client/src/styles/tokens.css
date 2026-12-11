@@ -1,0 +1,243 @@
+/* ZERO-TO V3 design tokens (Phase 02.2).
+   Single source of truth for colour, typography, spacing, layout, layering and motion.
+   Spec: DESIGN-TOKEN-SPECIFICATION.md and TYPOGRAPHY-AND-RESPONSIVE-FOUNDATION.md.
+
+   Layers of tokens:
+   1. Primitives  (--zt-*)      exact approved palette values. Never used directly by components.
+   2. Derived     (--zt-derived-*) accessibility shades derived from the primitives where a
+                                primitive alone cannot meet WCAG 2.2 AA. Not new brand colours.
+   3. Semantic    (--color-*)    what components use; resolved per theme scope.
+   Themes are scoped with [data-theme]: origin (dark), editorial (light), cobalt.
+   Accents can be overridden in any scope with [data-accent]. */
+
+:root {
+  /* 1. Colour primitives — exact approved values (Master Spec, Chromatic Multiverse). */
+  --zt-origin-black: #08090D;
+  --zt-editorial-white: #F5F4F0;
+  --zt-signature-cobalt: #3155FF;
+  --zt-dimension-violet: #A89AF5;
+  --zt-creative-orange: #FF7548;
+  --zt-energy-lime: #C9FF38;
+
+  /* 2. Derived accessibility shades (documented; contrast verified in unit tests). */
+  --zt-derived-ink-surface: #12141B;
+  --zt-derived-ink-raised: #1C1F2A;
+  --zt-derived-ink-secondary: #C9C8C2;
+  --zt-derived-ink-muted: #9C9CA6;
+  --zt-derived-ink-border: #3A3D4A;
+  --zt-derived-ink-border-strong: #6E7180;
+  --zt-derived-ink-disabled: #7C7D86;
+  --zt-derived-paper-surface: #ECEAE3;
+  --zt-derived-paper-raised: #E2DFD5;
+  --zt-derived-paper-secondary: #33343B;
+  --zt-derived-paper-muted: #5C5D64;
+  --zt-derived-paper-border: #C9C6BC;
+  --zt-derived-paper-border-strong: #75767D;
+  --zt-derived-paper-disabled: #6E6F76;
+  --zt-derived-paper-error: #B23A10;   /* Creative Orange darkened for text on light */
+  --zt-derived-paper-success: #3D6600; /* Energy Lime darkened for text on light */
+  --zt-derived-cobalt-hover: #2443D6;
+  --zt-derived-cobalt-surface: #2B4BE6;
+  --zt-derived-cobalt-raised: #2441CC;
+  --zt-derived-cobalt-secondary: #F0F1FF;
+  --zt-derived-cobalt-muted: #E9EBFF;
+  --zt-derived-cobalt-border: #7D93FF;
+  --zt-derived-cobalt-border-strong: #C3CCFF;
+
+  /* 4. Typography. System stacks only: the V3 typefaces are selected and licensed in Phase 03.
+        No web fonts are loaded and no external font request is made. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Arial Black", "Helvetica Neue", Helvetica, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Fluid type roles: clamp(min, preferred, max). Desktop targets in px are in the spec file. */
+  --type-display: clamp(3.5rem, 12.5vw, 15rem);        /* 120 @960 → 240 @1920 */
+  --type-hero: clamp(3rem, 9.375vw, 11.25rem);         /*  96 @1024 → 180 @1920 */
+  --type-section: clamp(2.5rem, 6.25vw, 7.5rem);       /*  64 @1024 → 120 @1920 */
+  --type-project: clamp(2rem, 5vw, 6rem);              /*  48 @960 → 96 @1920 */
+  --type-subheading: clamp(1.5rem, 1.1rem + 1.2vw, 2.5rem);
+  --type-body-large: clamp(1.0625rem, 0.95rem + 0.45vw, 1.5rem);
+  --type-body: clamp(1rem, 0.9rem + 0.3vw, 1.25rem);   /*  16 → 20 */
+  --type-supporting: clamp(0.875rem, 0.84rem + 0.15vw, 1rem);
+  --type-interactive: clamp(0.8125rem, 0.78rem + 0.12vw, 0.9375rem);
+  --type-caption: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem);
+  --type-technical: clamp(0.6875rem, 0.62rem + 0.1vw, 0.8125rem); /* 11 → 13 */
+
+  --leading-tight: 0.9;
+  --leading-heading: 1.02;
+  --leading-body: 1.55;
+  --tracking-display: -0.06em;
+  --tracking-heading: -0.045em;
+  --tracking-technical: 0.12em;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-display: 800;
+
+  /* 5. Spacing (4 px base) and layout. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --gutter: clamp(1.25rem, 5.9vw, 6.75rem);
+  --section-space: clamp(4.5rem, 8.5vw, 9rem);
+  --container-max: 111.25rem;          /* 1780 px */
+  --reading-width: 44ch;
+  --reading-width-wide: 65ch;
+  --header-height: 4.625rem;           /* 74 px */
+  --border-width: 1px;
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+  --control-height: 3rem;              /* 48 px */
+  --control-height-compact: 2.75rem;   /* 44 px */
+  --touch-target: 2.75rem;             /* 44 px minimum hit area */
+  --focus-width: 2px;
+  --focus-offset: 4px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --viewport-height: 100vh;
+
+  /* 6. Layering (see LAYER-AND-STACKING-CONTRACT.md). Native <dialog> uses the top layer. */
+  --z-base: 0;
+  --z-scene: 0;
+  --z-content: 1;
+  --z-scene-overlay: 10;
+  --z-navigation: 20;
+  --z-menu: 30;
+  --z-announcement: 40;
+  --z-skip-link: 50;
+  --z-diagnostics: 60;
+
+  /* 7. Motion. Durations collapse to near zero for reduced motion. */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --duration-slow: 400ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@supports (height: 100dvh) {
+  :root { --viewport-height: 100dvh; }
+}
+
+@media (max-width: 1023px) {
+  :root { --header-height: 4rem; }
+}
+
+@media (max-width: 767px) {
+  :root { --header-height: 3.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0.01ms;
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+}
+
+/* 3. Semantic colour tokens per theme scope. */
+:root,
+[data-theme="origin"] {
+  --color-bg: var(--zt-origin-black);
+  --color-surface: var(--zt-derived-ink-surface);
+  --color-surface-raised: var(--zt-derived-ink-raised);
+  --color-fg: var(--zt-editorial-white);
+  --color-fg-secondary: var(--zt-derived-ink-secondary);
+  --color-fg-muted: var(--zt-derived-ink-muted);
+  --color-border: var(--zt-derived-ink-border);
+  --color-border-strong: var(--zt-derived-ink-border-strong);
+  --color-accent: var(--zt-signature-cobalt);
+  --color-accent-text: var(--zt-dimension-violet);
+  --color-interactive-bg: var(--zt-editorial-white);
+  --color-interactive-fg: var(--zt-origin-black);
+  --color-interactive-hover-bg: var(--zt-energy-lime);
+  --color-interactive-hover-fg: var(--zt-origin-black);
+  --color-focus: var(--zt-energy-lime);
+  --color-disabled-fg: var(--zt-derived-ink-disabled);
+  --color-disabled-bg: var(--zt-derived-ink-raised);
+  --color-error: var(--zt-creative-orange);
+  --color-success: var(--zt-energy-lime);
+  --color-overlay: rgb(8 9 13 / 0.88);
+  --color-dialog-bg: var(--zt-derived-ink-surface);
+  --color-selection-bg: var(--zt-dimension-violet);
+  --color-selection-fg: var(--zt-origin-black);
+  --color-link: var(--zt-editorial-white);
+  --color-link-hover: var(--zt-dimension-violet);
+  color-scheme: dark;
+}
+
+[data-theme="editorial"] {
+  --color-bg: var(--zt-editorial-white);
+  --color-surface: var(--zt-derived-paper-surface);
+  --color-surface-raised: var(--zt-derived-paper-raised);
+  --color-fg: var(--zt-origin-black);
+  --color-fg-secondary: var(--zt-derived-paper-secondary);
+  --color-fg-muted: var(--zt-derived-paper-muted);
+  --color-border: var(--zt-derived-paper-border);
+  --color-border-strong: var(--zt-derived-paper-border-strong);
+  --color-accent: var(--zt-signature-cobalt);
+  --color-accent-text: var(--zt-signature-cobalt);
+  --color-interactive-bg: var(--zt-origin-black);
+  --color-interactive-fg: var(--zt-editorial-white);
+  --color-interactive-hover-bg: var(--zt-signature-cobalt);
+  --color-interactive-hover-fg: var(--zt-editorial-white);
+  --color-focus: var(--zt-signature-cobalt);
+  --color-disabled-fg: var(--zt-derived-paper-disabled);
+  --color-disabled-bg: var(--zt-derived-paper-raised);
+  --color-error: var(--zt-derived-paper-error);
+  --color-success: var(--zt-derived-paper-success);
+  --color-overlay: rgb(245 244 240 / 0.9);
+  --color-dialog-bg: var(--zt-editorial-white);
+  --color-selection-bg: var(--zt-energy-lime);
+  --color-selection-fg: var(--zt-origin-black);
+  --color-link: var(--zt-origin-black);
+  --color-link-hover: var(--zt-derived-cobalt-hover);
+  color-scheme: light;
+}
+
+[data-theme="cobalt"] {
+  --color-bg: var(--zt-signature-cobalt);
+  --color-surface: var(--zt-derived-cobalt-surface);
+  --color-surface-raised: var(--zt-derived-cobalt-raised);
+  --color-fg: var(--zt-editorial-white);
+  --color-fg-secondary: var(--zt-derived-cobalt-secondary);
+  --color-fg-muted: var(--zt-derived-cobalt-muted);
+  --color-border: var(--zt-derived-cobalt-border);
+  --color-border-strong: var(--zt-derived-cobalt-border-strong);
+  --color-accent: var(--zt-energy-lime);
+  --color-accent-text: var(--zt-energy-lime);
+  --color-interactive-bg: var(--zt-origin-black);
+  --color-interactive-fg: var(--zt-editorial-white);
+  --color-interactive-hover-bg: var(--zt-energy-lime);
+  --color-interactive-hover-fg: var(--zt-origin-black);
+  --color-focus: var(--zt-energy-lime);
+  --color-disabled-fg: var(--zt-derived-cobalt-border-strong);
+  --color-disabled-bg: var(--zt-derived-cobalt-raised);
+  --color-error: var(--zt-editorial-white); /* status shown with a marker; text keeps fg contrast */
+  --color-success: var(--zt-energy-lime);
+  --color-overlay: rgb(8 9 13 / 0.88);
+  --color-dialog-bg: var(--zt-origin-black);
+  --color-selection-bg: var(--zt-energy-lime);
+  --color-selection-fg: var(--zt-origin-black);
+  --color-link: var(--zt-editorial-white);
+  --color-link-hover: var(--zt-energy-lime);
+  color-scheme: dark;
+}
+
+/* Scoped accent overrides (decorative accents only; text-safe accents stay per theme). */
+[data-accent="cobalt"] { --color-accent: var(--zt-signature-cobalt); }
+[data-accent="violet"] { --color-accent: var(--zt-dimension-violet); }
+[data-accent="orange"] { --color-accent: var(--zt-creative-orange); }
+[data-accent="lime"] { --color-accent: var(--zt-energy-lime); }
