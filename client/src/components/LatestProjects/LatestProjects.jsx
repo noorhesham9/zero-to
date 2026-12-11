@@ -21,13 +21,13 @@ function LatestProjects({ activeIndex, visitedSlides, loadImages }) {
       name: "IDEA ESTATE",
       description:
         "High-impact visual campaign for IDEA ESTATE’s Royal Tower, emphasizing luxury living, flexible payments, and investment value — driving strong engagement and qualified leads.",
-      image: "./project1.jpeg",
+      image: "./project1.webp",
     },
     {
       name: "Aghnam Aldera",
       description:
         "Tasty visuals and bold branding for Aghnam Al-Deira, highlighting premium meats and irresistible flavor — boosting customer appetite, engagement, and daily orders.",
-      image: "./project2aghnam.jpeg",
+      image: "./project2aghnam.webp",
     },
     {
       name: "efreshha w farfeshha",
@@ -39,7 +39,7 @@ function LatestProjects({ activeIndex, visitedSlides, loadImages }) {
       name: "monstel",
       description:
         "A creative hair growth campaign for Monstel Oil, highlighting real regrowth results with a visual concept that blends nature, care, and powerful transformation.",
-      image: "./project4.jpeg",
+      image: "./project4.webp",
     },
   ];
 
@@ -47,7 +47,7 @@ function LatestProjects({ activeIndex, visitedSlides, loadImages }) {
     <div
       style={{
         backgroundColor: "#00000075",
-        backgroundImage: loadImages ? "url(./latestProjects.jpg)" : "none",
+        backgroundImage: loadImages ? "url(./latestProjects.webp)" : "none",
         backgroundSize: "cover",
         backgroundRepeat: "no-repeat",
         backgroundPosition: "Top Center",

@@ -12,7 +12,7 @@ function AboutUs({ activeIndex, visitedSlides, loadImages }) {
       sx={{
         height: "100%",
         width: "100%",
-        backgroundImage: loadImages ? "url('./backGroundAbout1.jpg')" : "none",
+        backgroundImage: loadImages ? "url('./backGroundAbout1.webp')" : "none",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
