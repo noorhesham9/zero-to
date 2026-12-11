@@ -5,7 +5,13 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
-  { ignores: ['dist'] },
+  { ignores: ['dist', 'test-results', 'playwright-report', 'reports', 'coverage'] },
+  // Node-side tooling (Phase 02.1): bundle analysis script and tool configs.
+  {
+    files: ['scripts/**/*.mjs', '*.config.js'],
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.node },
+    rules: { ...js.configs.recommended.rules },
+  },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

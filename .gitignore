@@ -32,3 +32,11 @@ codes
 # Kept locally and in the Phase 02.0 external backup; never committed. See docs/decisions/2026-12-11-REPOSITORY-STRATEGY-AMENDMENT.md
 /ZERO-TO-V3-PHASE-00-AGENT-PACK/
 /ZERO-TO-V3-PHASE-00-AGENT-PACK.zip
+
+# Phase 02.1 generated test and analysis output (kept local, never committed)
+client/test-results/
+client/playwright-report/
+client/blob-report/
+client/playwright/.cache/
+client/coverage/
+client/reports/

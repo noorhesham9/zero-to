@@ -1,0 +1,33 @@
+{
+  // Phase 02.1 TypeScript foundation.
+  // - The existing JavaScript/JSX application is part of the program (allowJs) so TypeScript
+  //   modules can import it, but it is NOT type-checked (checkJs: false).
+  // - Every .ts/.tsx file is checked in strict mode.
+  // - Type checking only: Vite (esbuild) transpiles; tsc emits nothing.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+
+    "allowJs": true,
+    "checkJs": false,
+
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "useDefineForClassFields": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src", "tests/unit"]
+}
