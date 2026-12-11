@@ -23,6 +23,10 @@ function App() {
   const [visitedSlides, setVisitedSlides] = useState(new Set()); // Store visited slides
   const [isLoading, setIsLoading] = useState(true);
   const [startIntro, setStartIntro] = useState(false);
+  // Section images load when their slide is reached, or in the background
+  // a few seconds after the page has loaded, so they never delay first load.
+  const [preloadImages, setPreloadImages] = useState(false);
+  const loadImages = (index) => preloadImages || activeIndex >= index;
 
   useEffect(() => {
     const handleLoad = () => {
@@ -32,6 +36,7 @@ function App() {
         setIsLoading(false);
         console.log("end loading");
       }, 500);
+      setTimeout(() => setPreloadImages(true), 3000);
     };
 
     if (document.readyState === "complete") {
@@ -128,28 +133,42 @@ function App() {
           <Home />
         </SwiperSlide>
         <SwiperSlide>
-          <AboutUs visitedSlides={visitedSlides} activeIndex={activeIndex} />
+          <AboutUs
+            visitedSlides={visitedSlides}
+            activeIndex={activeIndex}
+            loadImages={loadImages(1)}
+          />
         </SwiperSlide>
         <SwiperSlide>
           <OurPhilosophy
             visitedSlides={visitedSlides}
             activeIndex={activeIndex}
+            loadImages={loadImages(2)}
           />
         </SwiperSlide>
         <SwiperSlide>
           <LatestProjects
             visitedSlides={visitedSlides}
             activeIndex={activeIndex}
+            loadImages={loadImages(3)}
           />
         </SwiperSlide>
         <SwiperSlide>
-          <Services visitedSlides={visitedSlides} activeIndex={activeIndex} />
+          <Services
+            visitedSlides={visitedSlides}
+            activeIndex={activeIndex}
+            loadImages={loadImages(4)}
+          />
         </SwiperSlide>
         {/* <SwiperSlide>
           <Pricing visitedSlides={visitedSlides} activeIndex={activeIndex} />
         </SwiperSlide> */}
         <SwiperSlide>
-          <ContactUs visitedSlides={visitedSlides} activeIndex={activeIndex} />
+          <ContactUs
+            visitedSlides={visitedSlides}
+            activeIndex={activeIndex}
+            loadImages={loadImages(5)}
+          />
         </SwiperSlide>
       </Swiper>
       <Footer slide={`Slide${activeIndex}`} />

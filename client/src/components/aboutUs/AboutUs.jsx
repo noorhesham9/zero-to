@@ -3,7 +3,7 @@ import "./aboutUs.css";
 import { Box, Container } from "@mui/material";
 import { AnimatePresence, motion } from "framer-motion";
 
-function AboutUs({ activeIndex, visitedSlides }) {
+function AboutUs({ activeIndex, visitedSlides, loadImages }) {
   const sentence = "Discover The Journey Behind Our Brand"; // Your text
   const words = sentence.split(" ");
 
@@ -12,7 +12,7 @@ function AboutUs({ activeIndex, visitedSlides }) {
       sx={{
         height: "100%",
         width: "100%",
-        backgroundImage: "url('./backGroundAbout1.jpg')",
+        backgroundImage: loadImages ? "url('./backGroundAbout1.jpg')" : "none",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",

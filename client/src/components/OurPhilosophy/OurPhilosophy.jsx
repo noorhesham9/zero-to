@@ -2,14 +2,14 @@
 import { Box } from "@mui/material";
 import { Container } from "@mui/material";
 import { AnimatePresence, motion } from "framer-motion";
-function OurPhilosophy({ activeIndex, visitedSlides }) {
+function OurPhilosophy({ activeIndex, visitedSlides, loadImages }) {
   const sentence = "Our Customers Are Our Partners"; // Your text
   const words = sentence.split(" ");
 
   return (
     <Box
       sx={{
-        backgroundImage: "url('./backgroundPhio-min.jpg')",
+        backgroundImage: loadImages ? "url('./backgroundPhio.webp')" : "none",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",

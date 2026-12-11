@@ -10,7 +10,7 @@ import { Box, Button, Container } from "@mui/material";
 import { AnimatePresence, motion } from "framer-motion";
 import "swiper/css/autoplay";
 
-function LatestProjects({ activeIndex, visitedSlides }) {
+function LatestProjects({ activeIndex, visitedSlides, loadImages }) {
   const [firstSwiper, setFirstSwiper] = useState(null);
   const [secondSwiper, setSecondSwiper] = useState(null);
   const sentence = "Latest Project"; // Your text
@@ -33,7 +33,7 @@ function LatestProjects({ activeIndex, visitedSlides }) {
       name: "efreshha w farfeshha",
       description:
         "A relaxed, fun campaign for Efreshhaa w Farfeshhaa, highlighting stress-free online shopping with bold visuals, smart copy, and instant access via QR and mobile UI.",
-      image: "./project3.jpeg",
+      image: "./project3.webp",
     },
     {
       name: "monstel",
@@ -47,7 +47,7 @@ function LatestProjects({ activeIndex, visitedSlides }) {
     <div
       style={{
         backgroundColor: "#00000075",
-        backgroundImage: "url(./latestProjects.jpg)",
+        backgroundImage: loadImages ? "url(./latestProjects.jpg)" : "none",
         backgroundSize: "cover",
         backgroundRepeat: "no-repeat",
         backgroundPosition: "Top Center",
@@ -223,7 +223,7 @@ function LatestProjects({ activeIndex, visitedSlides }) {
                         width: "calc(100% )",
                         objectFit: "contain",
                       }}
-                      src={project.image}
+                      src={loadImages ? project.image : undefined}
                       alt={project.name}
                     />
                   </div>

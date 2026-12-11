@@ -18,7 +18,7 @@ import * as Yup from "yup";
 import { themeOptions } from "../../theme";
 import axios from "axios";
 import { useEffect, useState } from "react";
-function ContactUs({ activeIndex, visitedSlides }) {
+function ContactUs({ activeIndex, visitedSlides, loadImages }) {
   const [open, setOpen] = useState(false);
   const [AlertData, setAlertData] = useState({
     severity: "",
@@ -86,7 +86,7 @@ function ContactUs({ activeIndex, visitedSlides }) {
     <Box
       className="ContactUsBox"
       sx={{
-        backgroundImage: "url('./backgroundContact-min.jpg')",
+        backgroundImage: loadImages ? "url('./backgroundContact.webp')" : "none",
         height: "100%",
         width: "100%",
         display: "flex",

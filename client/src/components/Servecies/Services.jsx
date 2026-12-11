@@ -2,7 +2,7 @@
 import { Box, Container } from "@mui/material";
 import { AnimatePresence, motion } from "framer-motion";
 
-function Services({ activeIndex, visitedSlides }) {
+function Services({ activeIndex, visitedSlides, loadImages }) {
   const sentence = "Our Services"; // Your text
   const words = sentence.split(" ");
   const Services = [
@@ -58,7 +58,7 @@ function Services({ activeIndex, visitedSlides }) {
         alignItems: "center",
         width: "100%",
         height: "100%",
-        backgroundImage: "url(./backGroundServices.webp)",
+        backgroundImage: loadImages ? "url(./backGroundServices.webp)" : "none",
         backgroundSize: "cover",
         backgroundPosition: "center",
         color: "#333",
@@ -222,7 +222,7 @@ function Services({ activeIndex, visitedSlides }) {
                 >
                   <img
                     className="iconService"
-                    src={service.icon}
+                    src={loadImages ? service.icon : undefined}
                     alt={service.title}
                     style={{
                       objectFit: "contain",
