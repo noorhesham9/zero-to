@@ -14,6 +14,7 @@ const allowedOrigins = [
   "https://zero-to.netlify.app",
   "http://localhost:5173",
   "https://zero-too.vercel.app",
+  "https://zeroto-eg.vercel.app",
 ];
 app.use(
   cors({

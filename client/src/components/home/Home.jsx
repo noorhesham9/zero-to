@@ -2,7 +2,6 @@ import React, { useRef, useEffect } from "react";
 import BubblesScreenSaver from "./BubblesScreenSaver";
 function Home() {
   const canvasRef = useRef(null);
-  const videoRef = useRef(null);
 
   // useEffect(() => {
   //   const canvas = canvasRef.current;
@@ -73,12 +72,12 @@ function Home() {
         overflow: "hidden",
       }}
     >
-      <video
-        ref={videoRef}
-        src="./home_video.mp4" // Replace with your video URL
-        autoPlay
-        loop
-        muted
+      <img
+        src="/home_collage.webp"
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+        fetchPriority="high"
         className="section__home-video"
         style={{
           width: "100%",
