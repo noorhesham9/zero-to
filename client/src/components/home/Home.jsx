@@ -1,117 +1,34 @@
-import React, { useRef, useEffect } from "react";
-import BubblesScreenSaver from "./BubblesScreenSaver";
-function Home() {
-  const canvasRef = useRef(null);
-  const videoRef = useRef(null);
+import { useRef, useState } from "react";
 
-  // useEffect(() => {
-  //   const canvas = canvasRef.current;
-  //   const ctx = canvas.getContext("2d");
-  //   const video = videoRef.current;
-
-  //   canvas.width = window.innerWidth;
-  //   canvas.height = window.innerHeight;
-
-  //   if (canvas.width >= 600) {
-  //     const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  //     gradient.addColorStop(0, "#1e1e1e");
-  //     gradient.addColorStop(0.5, "#3a3a3a");
-  //     gradient.addColorStop(1, "#505050");
-
-  //     ctx.fillStyle = gradient;
-  //     ctx.fillRect(0, 0, canvas.width, canvas.height);
-  //   } else {
-  //     const gradient = ctx.createRadialGradient(
-  //       canvas.width / 2,
-  //       canvas.height / 2,
-  //       0,
-  //       canvas.width / 2,
-  //       canvas.height / 2,
-  //       canvas.width / 2
-  //     );
-
-  //     gradient.addColorStop(0, "rgba(0,0,0,0.10)"); // المركز
-  //     gradient.addColorStop(0.5, "rgba(0,0,0,0.30)"); // المنتصف
-  //     gradient.addColorStop(1, "rgba(0,0,0,0.4)"); // الحواف
-
-  //     ctx.fillStyle = gradient;
-  //     ctx.fillRect(0, 0, canvas.width, canvas.height);
-  //   }
-
-  //   const handleMouseMove = (event) => {
-  //     const { clientX, clientY } = event;
-
-  //     // Set composite mode to erase
-  //     ctx.globalCompositeOperation = "destination-out";
-
-  //     // Draw a circle to reveal video
-  //     ctx.beginPath();
-  //     ctx.arc(clientX, clientY, 80, 0, Math.PI * 10);
-  //     ctx.fill();
-
-  //     // Reset composite operation
-  //     ctx.globalCompositeOperation = "source-over";
-  //   };
-  //   handleMouseMove({ clientX: canvas.width / 2, clientY: canvas.height / 2 });
-
-  //   canvas.addEventListener("mousemove", handleMouseMove);
-
-  //   return () => {
-  //     canvas.removeEventListener("mousemove", handleMouseMove);
-  //   };
-  // }, []);
+// Phase 02.0 temporary baseline hero. Not the V3 Hero (Phase 04).
+// Title is the original committed copy; the showreel video is created only when the dialog opens.
+export default function Home() {
+  const dialog = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  function showReel() {
+    dialog.current.showModal();
+    setPlaying(true);
+  }
 
   return (
-    <div
-      id="home"
-      className="section__home"
-      style={{
-        position: "relative",
-        zIndex: 0,
-        width: "100%",
-        height: "100%",
-        overflow: "hidden",
-      }}
-    >
-      <video
-        ref={videoRef}
-        src="./home_video.mp4" // Replace with your video URL
-        autoPlay
-        loop
-        muted
-        className="section__home-video"
-        style={{
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          position: "absolute",
-          top: 0,
-          left: 0,
-          zIndex: -1,
-        }}
-      />
-      <BubblesScreenSaver />
-
-      {/* <FloatingCircles /> */}
-
-      {/* Canvas for Masking Effect */}
-      <canvas
-        ref={canvasRef}
-        style={{
-          cursor: "crosshair",
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-        }}
-      />
-
-      <div className="section__bg-wrapper">
-        <span className="bg__title">THIS IS OUR WORLD</span>
-      </div>
-    </div>
+    <>
+      <section className="hero" id="home" aria-labelledby="hero-heading">
+        <div className="shell hero-inner">
+          <img className="hero-logo" src="/Zero-To-logoWhite.svg" width="84" height="112" alt="" />
+          <h1 id="hero-heading">THIS IS OUR WORLD</h1>
+          <div className="hero-actions">
+            <a href="#work" className="button primary">Explore our work <span aria-hidden="true">↘</span></a>
+            <button className="reel-button" type="button" onClick={showReel}><span className="play-icon" aria-hidden="true">▶</span> Play showreel</button>
+          </div>
+        </div>
+      </section>
+      <dialog className="reel-dialog" ref={dialog} aria-labelledby="reel-title" onClose={() => setPlaying(false)}
+        onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
+        <div className="reel-inner">
+          <div><h2 id="reel-title">Showreel</h2><button type="button" onClick={() => dialog.current.close()} autoFocus aria-label="Close showreel">Close ×</button></div>
+          {playing && <video controls playsInline autoPlay preload="metadata" src="/home_video.mp4" aria-label="Zero To showreel" />}
+        </div>
+      </dialog>
+    </>
   );
 }
-
-export default Home;

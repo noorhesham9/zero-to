@@ -207,7 +207,7 @@ function Pricing({ activeIndex, visitedSlides }) {
               }}
               style={{}}
             >
-              {packages.map((pkg, idx) => (
+              {packages.map((pkg) => (
                 <SwiperSlide key={pkg.header}>
                   <div className={pkg.className}>
                     <header>{pkg.header}</header>

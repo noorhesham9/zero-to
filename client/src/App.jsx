@@ -1,160 +1,24 @@
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/css";
-import "swiper/css/pagination";
-import "./style.css";
-import { Mousewheel, Pagination } from "swiper/modules";
-import "./index.css";
-import Home from "./components/home/Home";
 import Header from "./components/header/Header";
-import Footer from "./components/footer/Footer";
-import AboutUs from "./components/aboutUs/AboutUs";
-import { useEffect, useImperativeHandle, useRef, useState } from "react";
-import OurPhilosophy from "./components/OurPhilosophy/OurPhilosophy";
+import Home from "./components/home/Home";
 import LatestProjects from "./components/LatestProjects/LatestProjects";
+import AboutUs from "./components/aboutUs/AboutUs";
 import Services from "./components/Servecies/Services";
 import ContactUs from "./components/contactUS/ContactUs";
-import BubblesScreenSaver from "./components/home/BubblesScreenSaver";
-import Intro from "./components/intro/intro";
-import Loading from "./components/Loading/Loading";
-import Pricing from "./components/Pricing/Pricing";
+import Footer from "./components/footer/Footer";
 
-function App() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [visitedSlides, setVisitedSlides] = useState(new Set()); // Store visited slides
-  const [isLoading, setIsLoading] = useState(true);
-  const [startIntro, setStartIntro] = useState(false);
-
-  useEffect(() => {
-    const handleLoad = () => {
-      setStartIntro(true);
-      console.log("start intro");
-      setTimeout(() => {
-        setIsLoading(false);
-        console.log("end loading");
-      }, 500);
-    };
-
-    if (document.readyState === "complete") {
-      handleLoad();
-    } else {
-      window.addEventListener("load", handleLoad);
-    }
-
-    return () => {
-      window.removeEventListener("load", handleLoad);
-    };
-  }, []);
-  const sectionNames = [
-    "HOME",
-    "ABOUT US",
-    "PHILOSOPHY",
-    "LATEST PROJECTS",
-    "SERVICES",
-    // "PRICING",
-    "CONTACT",
-  ];
-
-  const sectionNames2 = [
-    "Home",
-    "About Us",
-    "Philosophy",
-    "Latest Projects",
-    "Services",
-    // "Pricing",
-    "Contact",
-  ];
-  const swiperRef = useRef(null);
-  const goToSlide = (index) => {
-    if (swiperRef.current && swiperRef.current.slideTo) {
-      swiperRef.current.slideTo(index); // 0-based
-    }
-  };
-  // useImperativeHandle(ref, () => ({
-  //   goToSlide: (index) => {
-  //     swiperRef.current?.swiper?.slideTo(index);
-  //   }
-  // }));
+export default function App() {
   return (
-    <div
-      style={{
-        // position: "relative",
-        height: "100%",
-        overflow: "hidden",
-        backgroundColor: "#1e1e1e",
-      }}
-    >
-      {isLoading && <Loading />}
-      <Intro startIntro={startIntro} />
-      <Header
-        goToSlide={goToSlide}
-        sectionNames={sectionNames2}
-        slide={`Slide${activeIndex}`}
-      />
-
-      <Swiper
-        className={`main-swiper indx${activeIndex}`}
-        onSlideChange={(swiper) => {
-          setActiveIndex(swiper.activeIndex);
-          setVisitedSlides((prev) => new Set(prev).add(swiper.activeIndex));
-        }}
-        onSwiper={(swiperInstance) => {
-          swiperRef.current = swiperInstance;
-        }}
-        style={{
-          height: "calc(100% - 70px)",
-          width: "100%",
-          overflow: "hidden",
-          margin: "70px 0 0 0",
-        }}
-        direction={"vertical"}
-        slidesPerView={1}
-        speed={1100}
-        mousewheel={true}
-        pagination={{
-          clickable: true,
-          renderBullet: function (index, className) {
-            return `<div class="${className} main-swiperbullets ">
-                        <div class="dot">
-                         <div class="dot2"></div>
-                        </div>
-                       
-                        <span class="text">${sectionNames[index]}</span>
-                    </div>`;
-          },
-        }}
-        modules={[Mousewheel, Pagination]}
-      >
-        <SwiperSlide>
-          <Home />
-        </SwiperSlide>
-        <SwiperSlide>
-          <AboutUs visitedSlides={visitedSlides} activeIndex={activeIndex} />
-        </SwiperSlide>
-        <SwiperSlide>
-          <OurPhilosophy
-            visitedSlides={visitedSlides}
-            activeIndex={activeIndex}
-          />
-        </SwiperSlide>
-        <SwiperSlide>
-          <LatestProjects
-            visitedSlides={visitedSlides}
-            activeIndex={activeIndex}
-          />
-        </SwiperSlide>
-        <SwiperSlide>
-          <Services visitedSlides={visitedSlides} activeIndex={activeIndex} />
-        </SwiperSlide>
-        {/* <SwiperSlide>
-          <Pricing visitedSlides={visitedSlides} activeIndex={activeIndex} />
-        </SwiperSlide> */}
-        <SwiperSlide>
-          <ContactUs visitedSlides={visitedSlides} activeIndex={activeIndex} />
-        </SwiperSlide>
-      </Swiper>
-      <Footer slide={`Slide${activeIndex}`} />
-    </div>
+    <>
+      <a className="skip-link" href="#main">Skip to main content</a>
+      <Header />
+      <main id="main">
+        <Home />
+        <LatestProjects />
+        <AboutUs />
+        <Services />
+        <ContactUs />
+      </main>
+      <Footer />
+    </>
   );
 }
-
-export default App;

@@ -27,3 +27,8 @@ server/config.env
 *.env
 */*.env
 codes 
+
+# V3 agent reference pack: KPR screenshots (third-party, inspiration only) and a duplicate of the spec.
+# Kept locally and in the Phase 02.0 external backup; never committed. See docs/decisions/2026-12-11-REPOSITORY-STRATEGY-AMENDMENT.md
+/ZERO-TO-V3-PHASE-00-AGENT-PACK/
+/ZERO-TO-V3-PHASE-00-AGENT-PACK.zip
