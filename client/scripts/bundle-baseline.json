@@ -1,6 +1,6 @@
 {
-  "source": "Phase 02.2 application shell (React Router 7 data router, design tokens, shell UI): index-C9BSxqR0.js 86,134 B + index-DMhIFaHK.css 5,481 B, Node zlib gzip level 9",
-  "jsCssGzip": 91615,
+  "source": "Phase 02.3 accepted baseline (owner acceptance 2026-12-14): index-Hfj2TPMC.js 88,030 B + index--dZU9BrD.css 5,526 B, Node zlib gzip level 9",
+  "jsCssGzip": 93556,
   "reviewThreshold": 0.05,
   "hardBudgetJsCssGzip": 250000,
   "history": [
@@ -13,7 +13,13 @@
       "phase": "02.2",
       "jsCssGzip": 91615,
       "change": "+72.4%",
-      "reason": "React Router 7 (approved routing foundation, ~50 kB gzip standalone), shell CSS and tokens (+2.5 kB gzip), shell, navigation, dialog and content modules. Reviewed and accepted as the new baseline in PERFORMANCE-AND-BUNDLE-REPORT.md (owner acceptance pending)."
+      "reason": "React Router 7 (approved routing foundation, ~50 kB gzip standalone), shell CSS and tokens (+2.5 kB gzip), shell, navigation, dialog and content modules. Reviewed and accepted as the new baseline in PERFORMANCE-AND-BUNDLE-REPORT.md (accepted by the owner with Phase 02.2, 2026-12-14)."
+    },
+    {
+      "phase": "02.3",
+      "jsCssGzip": 93556,
+      "change": "+2.12%",
+      "reason": "Shell-side renderer integration (SceneHost activation policy, scene registry, renderer state machine, runtime loader) and Vite's dynamic-import helper. Explicitly accepted by the owner in the Phase 02.4 authorization (PHASE-02.3-OWNER-ACCEPTANCE.md); recorded here at the start of Phase 02.4, not rebased automatically."
     }
   ]
 }
