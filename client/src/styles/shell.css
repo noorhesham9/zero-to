@@ -15,6 +15,9 @@
 /* The one shared canvas (Phase 02.3). It fills the fixed scene host; the renderer sizes its
    drawing buffer from the host. Never focusable, never interactive (the host has no pointer events). */
 .scene-canvas { display: block; width: 100%; height: 100%; }
+/* Hybrid composition (Phase 02.4): the canvas is positioned so decorative background typography
+   placed inside the scene host (z-index 0) paints behind it. */
+.scene-canvas { position: relative; z-index: 1; }
 
 /* Scene presentation (Phase 02.3). The scene is visible only where the content above it is
    transparent. Sections opt in explicitly; nothing is made transparent globally.
