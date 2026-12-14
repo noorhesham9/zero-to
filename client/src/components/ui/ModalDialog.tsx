@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { announceModalOpen } from "../../experience/interactions/interruptions";
 
 // Modal dialog primitive built on the native <dialog> element (Phase 02.2).
 //
@@ -33,6 +34,8 @@ export function ModalDialog({ open, onClose, id, labelledBy, label, className, c
     const root = document.documentElement;
     const previousOverflow = root.style.overflow;
     if (!dialog.open) dialog.showModal();
+    // Phase 02.4: interactions in progress (holds) are interrupted by any modal.
+    announceModalOpen(id ?? labelledBy ?? "dialog");
     root.style.overflow = "hidden";
     const handleClose = () => onCloseRef.current();
     dialog.addEventListener("close", handleClose);
@@ -42,7 +45,7 @@ export function ModalDialog({ open, onClose, id, labelledBy, label, className, c
       root.style.overflow = previousOverflow;
       if (opener?.isConnected) opener.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- id/label are static for a dialog
 
   return (
     <dialog
