@@ -58,11 +58,13 @@ describe("foundation dependency smoke checks", () => {
     expect(typeof useFrame).toBe("function");
   });
 
+  // Explicit timeout (Phase 02.3): the first, cold transform of the large Drei package took
+  // 5.17 s once, just over Vitest's 5 s default, while the assertion itself passes.
   it("resolves Drei 9 through a dynamic import", async () => {
     const drei = await import("@react-three/drei");
     expect(drei.OrbitControls).toBeDefined();
     expect(drei.useGLTF).toBeTypeOf("function");
-  });
+  }, 30_000);
 
   it("tweens a plain object with GSAP and exposes ScrollTrigger and Flip", () => {
     gsap.registerPlugin(ScrollTrigger, Flip);
