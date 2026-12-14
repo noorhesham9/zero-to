@@ -36,6 +36,16 @@ const renderLabRoutes = import.meta.env.DEV || import.meta.env.MODE === "diagnos
         ]);
         return { Component: lab.RenderLabPage, handle: scenes.renderLabHandle };
       },
+    }, {
+      // Motion lab (Phase 02.4): same build restriction as the render lab.
+      path: "__motion-lab/:lab?",
+      lazy: async () => {
+        const [lab, scenes] = await Promise.all([
+          import("../features/motion-lab/MotionLabPage"),
+          import("../features/motion-lab/motionLabScenes"),
+        ]);
+        return { Component: lab.MotionLabPage, handle: scenes.motionLabHandle };
+      },
     }]
   : [];
 

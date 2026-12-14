@@ -20,6 +20,8 @@ export const DIAGNOSTIC_SCENES = {
   geometry: "diagnostic/geometry",
   replacement: "diagnostic/replacement",
   controlled: "diagnostic/controlled",
+  motion: "diagnostic/motion",
+  composition: "diagnostic/composition",
 } as const;
 
 type GateKind = "load" | "prepare";
@@ -113,6 +115,18 @@ const definitions: SceneDefinition[] = [
     kind: "diagnostic",
     label: "Diagnostic C — cancellation and failure",
     load: withFixtures(DIAGNOSTIC_SCENES.controlled, async () => (await import("./scenes/DiagnosticControlledScene")).diagnosticControlledScene),
+  },
+  {
+    id: DIAGNOSTIC_SCENES.motion,
+    kind: "diagnostic",
+    label: "Diagnostic M — unified motion consumers",
+    load: withFixtures(DIAGNOSTIC_SCENES.motion, async () => (await import("./scenes/DiagnosticMotionScene")).diagnosticMotionScene),
+  },
+  {
+    id: DIAGNOSTIC_SCENES.composition,
+    kind: "diagnostic",
+    label: "Diagnostic H — hybrid composition object",
+    load: withFixtures(DIAGNOSTIC_SCENES.composition, async () => (await import("./scenes/DiagnosticCompositionScene")).diagnosticCompositionScene),
   },
 ];
 
