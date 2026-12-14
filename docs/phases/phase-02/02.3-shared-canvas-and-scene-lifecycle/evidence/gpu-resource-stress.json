@@ -1,0 +1,249 @@
+{
+  "replacements": 24,
+  "cancellations": 10,
+  "rows": [
+    {
+      "stage": "reference: geometry after warm-up",
+      "activeId": "diagnostic/geometry",
+      "ownedLive": 4,
+      "ownedByKind": {
+        "geometry": 2,
+        "material": 2,
+        "texture": 0,
+        "timer": 0,
+        "listener": 0
+      },
+      "sharedResources": 2,
+      "rendererGeometries": 2,
+      "rendererTextures": 0,
+      "programs": 2,
+      "drawCalls": 2,
+      "repeatedDisposals": 0,
+      "disposalErrors": 0
+    },
+    {
+      "stage": "after 3 replacements (geometry)",
+      "activeId": "diagnostic/geometry",
+      "ownedLive": 4,
+      "ownedByKind": {
+        "geometry": 2,
+        "material": 2,
+        "texture": 0,
+        "timer": 0,
+        "listener": 0
+      },
+      "sharedResources": 2,
+      "rendererGeometries": 2,
+      "rendererTextures": 0,
+      "programs": 2,
+      "drawCalls": 2,
+      "repeatedDisposals": 0,
+      "disposalErrors": 0
+    },
+    {
+      "stage": "after 6 replacements (geometry)",
+      "activeId": "diagnostic/geometry",
+      "ownedLive": 4,
+      "ownedByKind": {
+        "geometry": 2,
+        "material": 2,
+        "texture": 0,
+        "timer": 0,
+        "listener": 0
+      },
+      "sharedResources": 2,
+      "rendererGeometries": 2,
+      "rendererTextures": 0,
+      "programs": 2,
+      "drawCalls": 2,
+      "repeatedDisposals": 0,
+      "disposalErrors": 0
+    },
+    {
+      "stage": "after 9 replacements (geometry)",
+      "activeId": "diagnostic/geometry",
+      "ownedLive": 4,
+      "ownedByKind": {
+        "geometry": 2,
+        "material": 2,
+        "texture": 0,
+        "timer": 0,
+        "listener": 0
+      },
+      "sharedResources": 2,
+      "rendererGeometries": 2,
+      "rendererTextures": 0,
+      "programs": 2,
+      "drawCalls": 2,
+      "repeatedDisposals": 0,
+      "disposalErrors": 0
+    },
+    {
+      "stage": "after 12 replacements (geometry)",
+      "activeId": "diagnostic/geometry",
+      "ownedLive": 4,
+      "ownedByKind": {
+        "geometry": 2,
+        "material": 2,
+        "texture": 0,
+        "timer": 0,
+        "listener": 0
+      },
+      "sharedResources": 2,
+      "rendererGeometries": 2,
+      "rendererTextures": 0,
+      "programs": 2,
+      "drawCalls": 2,
+      "repeatedDisposals": 0,
+      "disposalErrors": 0
+    },
+    {
+      "stage": "after 15 replacements (geometry)",
+      "activeId": "diagnostic/geometry",
+      "ownedLive": 4,
+      "ownedByKind": {
+        "geometry": 2,
+        "material": 2,
+        "texture": 0,
+        "timer": 0,
+        "listener": 0
+      },
+      "sharedResources": 2,
+      "rendererGeometries": 2,
+      "rendererTextures": 0,
+      "programs": 2,
+      "drawCalls": 2,
+      "repeatedDisposals": 0,
+      "disposalErrors": 0
+    },
+    {
+      "stage": "after 18 replacements (geometry)",
+      "activeId": "diagnostic/geometry",
+      "ownedLive": 4,
+      "ownedByKind": {
+        "geometry": 2,
+        "material": 2,
+        "texture": 0,
+        "timer": 0,
+        "listener": 0
+      },
+      "sharedResources": 2,
+      "rendererGeometries": 2,
+      "rendererTextures": 0,
+      "programs": 2,
+      "drawCalls": 2,
+      "repeatedDisposals": 0,
+      "disposalErrors": 0
+    },
+    {
+      "stage": "after 21 replacements (geometry)",
+      "activeId": "diagnostic/geometry",
+      "ownedLive": 4,
+      "ownedByKind": {
+        "geometry": 2,
+        "material": 2,
+        "texture": 0,
+        "timer": 0,
+        "listener": 0
+      },
+      "sharedResources": 2,
+      "rendererGeometries": 2,
+      "rendererTextures": 0,
+      "programs": 2,
+      "drawCalls": 2,
+      "repeatedDisposals": 0,
+      "disposalErrors": 0
+    },
+    {
+      "stage": "after 24 replacements (geometry)",
+      "activeId": "diagnostic/geometry",
+      "ownedLive": 4,
+      "ownedByKind": {
+        "geometry": 2,
+        "material": 2,
+        "texture": 0,
+        "timer": 0,
+        "listener": 0
+      },
+      "sharedResources": 2,
+      "rendererGeometries": 2,
+      "rendererTextures": 0,
+      "programs": 2,
+      "drawCalls": 2,
+      "repeatedDisposals": 0,
+      "disposalErrors": 0
+    },
+    {
+      "stage": "after 10 cancelled preparations (geometry)",
+      "activeId": "diagnostic/geometry",
+      "ownedLive": 4,
+      "ownedByKind": {
+        "geometry": 2,
+        "material": 2,
+        "texture": 0,
+        "timer": 0,
+        "listener": 0
+      },
+      "sharedResources": 2,
+      "rendererGeometries": 2,
+      "rendererTextures": 0,
+      "programs": 2,
+      "drawCalls": 2,
+      "repeatedDisposals": 10,
+      "disposalErrors": 0
+    },
+    {
+      "stage": "route without scene (none)",
+      "activeId": null,
+      "ownedLive": 0,
+      "ownedByKind": {
+        "geometry": 0,
+        "material": 0,
+        "texture": 0,
+        "timer": 0,
+        "listener": 0
+      },
+      "sharedResources": 0,
+      "rendererGeometries": 0,
+      "rendererTextures": 0,
+      "programs": 0,
+      "drawCalls": 0,
+      "repeatedDisposals": 10,
+      "disposalErrors": 0
+    },
+    {
+      "stage": "final shutdown",
+      "activeId": null,
+      "ownedLive": 0,
+      "sharedResources": 0,
+      "contextLost": true
+    }
+  ],
+  "ledgerTotals": {
+    "geometry": {
+      "created": 62,
+      "disposed": 62,
+      "live": 0
+    },
+    "material": {
+      "created": 62,
+      "disposed": 62,
+      "live": 0
+    },
+    "texture": {
+      "created": 30,
+      "disposed": 30,
+      "live": 0
+    },
+    "timer": {
+      "created": 20,
+      "disposed": 20,
+      "live": 0
+    },
+    "listener": {
+      "created": 20,
+      "disposed": 20,
+      "live": 0
+    }
+  }
+}

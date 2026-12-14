@@ -1,0 +1,37 @@
+[
+  {
+    "viewport": "320×640",
+    "buffer": "320×640",
+    "aspect": 0.5
+  },
+  {
+    "viewport": "390×844",
+    "buffer": "390×844",
+    "aspect": 0.4621
+  },
+  {
+    "viewport": "768×1024",
+    "buffer": "768×1024",
+    "aspect": 0.75
+  },
+  {
+    "viewport": "1024×768",
+    "buffer": "1024×768",
+    "aspect": 1.3333
+  },
+  {
+    "viewport": "1440×900",
+    "buffer": "1440×900",
+    "aspect": 1.6
+  },
+  {
+    "viewport": "1920×1080",
+    "buffer": "1920×1080",
+    "aspect": 1.7778
+  },
+  {
+    "viewport": "844×390",
+    "buffer": "844×390",
+    "aspect": 2.1641
+  }
+]

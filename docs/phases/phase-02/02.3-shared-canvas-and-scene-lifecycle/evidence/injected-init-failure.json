@@ -1,0 +1,12 @@
+{
+  "controller": {
+    "status": "failed",
+    "runtimeLoaded": true,
+    "initAttempts": 1,
+    "contextLosses": 0,
+    "contextRestores": 0,
+    "releasePending": true,
+    "error": "Error creating WebGL context."
+  },
+  "webglContextRequests": 2
+}

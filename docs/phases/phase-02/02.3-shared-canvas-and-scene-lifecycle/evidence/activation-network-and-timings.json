@@ -1,0 +1,73 @@
+{
+  "note": "vite preview compresses responses (gzip); encodedBodySize is the compressed body size, transferSize adds headers. gzip-9 estimates are in PERFORMANCE-AND-BUNDLE-REPORT.md.",
+  "rendererInitMs": 17,
+  "firstActivationRequests": [
+    {
+      "file": "/assets/RendererRuntime-B5adkKr-.js",
+      "transferSize": 45769,
+      "encodedBodySize": 45469,
+      "durationMs": 14
+    },
+    {
+      "file": "/assets/three.module-LpN2SyCL.js",
+      "transferSize": 118793,
+      "encodedBodySize": 118493,
+      "durationMs": 23
+    },
+    {
+      "file": "/assets/DiagnosticGeometryScene-KZS_zBE9.js",
+      "transferSize": 1018,
+      "encodedBodySize": 718,
+      "durationMs": 8
+    },
+    {
+      "file": "/assets/sharedDiagnosticResources-Cps1FBd8.js",
+      "transferSize": 622,
+      "encodedBodySize": 322,
+      "durationMs": 9
+    }
+  ],
+  "sceneReplacementRequests": [
+    {
+      "file": "/assets/DiagnosticReplacementScene-CwScao1w.js",
+      "transferSize": 1023,
+      "encodedBodySize": 723
+    }
+  ],
+  "sceneActivationTimings": [
+    {
+      "scene": "diagnostic/geometry",
+      "token": 1,
+      "loadStartToActiveMs": 39
+    },
+    {
+      "scene": "diagnostic/replacement",
+      "token": 2,
+      "loadStartToActiveMs": 10
+    },
+    {
+      "scene": "diagnostic/controlled",
+      "token": 3,
+      "loadStartToActiveMs": 35
+    },
+    {
+      "scene": "diagnostic/geometry",
+      "token": 4,
+      "loadStartToActiveMs": 2
+    },
+    {
+      "scene": "diagnostic/replacement",
+      "token": 5,
+      "loadStartToActiveMs": 4
+    },
+    {
+      "scene": "diagnostic/geometry",
+      "token": 6,
+      "loadStartToActiveMs": 2
+    }
+  ],
+  "backend": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  }
+}

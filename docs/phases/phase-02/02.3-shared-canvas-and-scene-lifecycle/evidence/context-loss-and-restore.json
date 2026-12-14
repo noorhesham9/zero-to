@@ -1,0 +1,137 @@
+{
+  "identity": {
+    "canvasCount": 1,
+    "canvasInHost": true,
+    "canvasMark": "before-loss",
+    "contextMark": "before-loss",
+    "ids": {
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1
+    },
+    "rendererCreations": 1,
+    "canvasElementsCreated": 1,
+    "activeId": "diagnostic/replacement"
+  },
+  "renderer": {
+    "status": "ready",
+    "runtimeLoaded": true,
+    "initAttempts": 1,
+    "contextLosses": 1,
+    "contextRestores": 1,
+    "releasePending": false,
+    "error": null
+  },
+  "events": [
+    {
+      "type": "request",
+      "sceneId": "diagnostic/geometry",
+      "token": 0,
+      "at": 255
+    },
+    {
+      "type": "load-start",
+      "sceneId": "diagnostic/geometry",
+      "token": 1,
+      "at": 256
+    },
+    {
+      "type": "load-end",
+      "sceneId": "diagnostic/geometry",
+      "token": 1,
+      "at": 308
+    },
+    {
+      "type": "prepare-start",
+      "sceneId": "diagnostic/geometry",
+      "token": 1,
+      "at": 308
+    },
+    {
+      "type": "prepare-end",
+      "sceneId": "diagnostic/geometry",
+      "token": 1,
+      "at": 311
+    },
+    {
+      "type": "enter",
+      "sceneId": "diagnostic/geometry",
+      "token": 1,
+      "at": 311
+    },
+    {
+      "type": "active",
+      "sceneId": "diagnostic/geometry",
+      "token": 1,
+      "at": 311
+    },
+    {
+      "type": "suspend",
+      "sceneId": "diagnostic/geometry",
+      "token": 1,
+      "detail": "webglcontextlost",
+      "at": 454
+    },
+    {
+      "type": "exit",
+      "sceneId": "diagnostic/geometry",
+      "token": 1,
+      "detail": "context-lost",
+      "at": 454
+    },
+    {
+      "type": "dispose",
+      "sceneId": "diagnostic/geometry",
+      "token": 1,
+      "at": 455
+    },
+    {
+      "type": "request",
+      "sceneId": "diagnostic/replacement",
+      "token": 1,
+      "at": 617
+    },
+    {
+      "type": "resume",
+      "sceneId": "diagnostic/replacement",
+      "token": 1,
+      "at": 674
+    },
+    {
+      "type": "load-start",
+      "sceneId": "diagnostic/replacement",
+      "token": 2,
+      "at": 674
+    },
+    {
+      "type": "load-end",
+      "sceneId": "diagnostic/replacement",
+      "token": 2,
+      "at": 697
+    },
+    {
+      "type": "prepare-start",
+      "sceneId": "diagnostic/replacement",
+      "token": 2,
+      "at": 698
+    },
+    {
+      "type": "prepare-end",
+      "sceneId": "diagnostic/replacement",
+      "token": 2,
+      "at": 702
+    },
+    {
+      "type": "enter",
+      "sceneId": "diagnostic/replacement",
+      "token": 2,
+      "at": 703
+    },
+    {
+      "type": "active",
+      "sceneId": "diagnostic/replacement",
+      "token": 2,
+      "at": 703
+    }
+  ]
+}

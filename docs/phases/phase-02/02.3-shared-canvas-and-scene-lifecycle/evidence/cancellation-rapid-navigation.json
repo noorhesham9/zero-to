@@ -1,0 +1,131 @@
+[
+  {
+    "type": "request",
+    "sceneId": "diagnostic/geometry",
+    "token": 0,
+    "at": 452
+  },
+  {
+    "type": "load-start",
+    "sceneId": "diagnostic/geometry",
+    "token": 1,
+    "at": 452
+  },
+  {
+    "type": "load-end",
+    "sceneId": "diagnostic/geometry",
+    "token": 1,
+    "at": 501
+  },
+  {
+    "type": "prepare-start",
+    "sceneId": "diagnostic/geometry",
+    "token": 1,
+    "at": 501
+  },
+  {
+    "type": "prepare-end",
+    "sceneId": "diagnostic/geometry",
+    "token": 1,
+    "at": 506
+  },
+  {
+    "type": "enter",
+    "sceneId": "diagnostic/geometry",
+    "token": 1,
+    "at": 506
+  },
+  {
+    "type": "active",
+    "sceneId": "diagnostic/geometry",
+    "token": 1,
+    "at": 506
+  },
+  {
+    "type": "request",
+    "sceneId": "diagnostic/replacement",
+    "token": 1,
+    "at": 713
+  },
+  {
+    "type": "load-start",
+    "sceneId": "diagnostic/replacement",
+    "token": 2,
+    "at": 713
+  },
+  {
+    "type": "request",
+    "sceneId": "diagnostic/controlled",
+    "token": 2,
+    "at": 929
+  },
+  {
+    "type": "cancel",
+    "sceneId": "diagnostic/replacement",
+    "token": 2,
+    "detail": "superseded",
+    "at": 929
+  },
+  {
+    "type": "load-start",
+    "sceneId": "diagnostic/controlled",
+    "token": 3,
+    "at": 929
+  },
+  {
+    "type": "load-end",
+    "sceneId": "diagnostic/controlled",
+    "token": 3,
+    "at": 1027
+  },
+  {
+    "type": "prepare-start",
+    "sceneId": "diagnostic/controlled",
+    "token": 3,
+    "at": 1027
+  },
+  {
+    "type": "prepare-end",
+    "sceneId": "diagnostic/controlled",
+    "token": 3,
+    "at": 1030
+  },
+  {
+    "type": "enter",
+    "sceneId": "diagnostic/controlled",
+    "token": 3,
+    "at": 1030
+  },
+  {
+    "type": "exit",
+    "sceneId": "diagnostic/geometry",
+    "token": 1,
+    "detail": "replaced",
+    "at": 1030
+  },
+  {
+    "type": "active",
+    "sceneId": "diagnostic/controlled",
+    "token": 3,
+    "at": 1030
+  },
+  {
+    "type": "dispose",
+    "sceneId": "diagnostic/geometry",
+    "token": 1,
+    "at": 1054
+  },
+  {
+    "type": "load-end",
+    "sceneId": "diagnostic/replacement",
+    "token": 2,
+    "at": 1248
+  },
+  {
+    "type": "discard-late",
+    "sceneId": "diagnostic/replacement",
+    "token": 2,
+    "detail": "module loaded after cancellation",
+    "at": 1248
+  }
+]

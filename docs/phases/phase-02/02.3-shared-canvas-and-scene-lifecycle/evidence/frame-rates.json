@@ -1,0 +1,5 @@
+{
+  "continuousFirstRatePerSecond": 55,
+  "continuousAfterFiveReactivations": 53,
+  "staticIdleFramesPerSecond": 0
+}

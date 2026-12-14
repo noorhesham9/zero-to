@@ -1,0 +1,114 @@
+[
+  {
+    "navigation": "load /__render-lab/geometry",
+    "canvasCount": 1,
+    "canvasInHost": true,
+    "canvasMark": "first",
+    "contextMark": "first",
+    "ids": {
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1
+    },
+    "rendererCreations": 1,
+    "canvasElementsCreated": 1,
+    "activeId": "diagnostic/geometry",
+    "pixel": "orange"
+  },
+  {
+    "navigation": "→ replacement",
+    "canvasCount": 1,
+    "canvasInHost": true,
+    "canvasMark": "first",
+    "contextMark": "first",
+    "ids": {
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1
+    },
+    "rendererCreations": 1,
+    "canvasElementsCreated": 1,
+    "activeId": "diagnostic/replacement",
+    "pixel": "violet"
+  },
+  {
+    "navigation": "→ controlled",
+    "canvasCount": 1,
+    "canvasInHost": true,
+    "canvasMark": "first",
+    "contextMark": "first",
+    "ids": {
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1
+    },
+    "rendererCreations": 1,
+    "canvasElementsCreated": 1,
+    "activeId": "diagnostic/controlled",
+    "pixel": "lime"
+  },
+  {
+    "navigation": "→ geometry (restore A)",
+    "canvasCount": 1,
+    "canvasInHost": true,
+    "canvasMark": "first",
+    "contextMark": "first",
+    "ids": {
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1
+    },
+    "rendererCreations": 1,
+    "canvasElementsCreated": 1,
+    "activeId": "diagnostic/geometry",
+    "pixel": "orange"
+  },
+  {
+    "navigation": "→ /work (real route, no scene)",
+    "canvasCount": 1,
+    "canvasInHost": true,
+    "canvasMark": "first",
+    "contextMark": "first",
+    "ids": {
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1
+    },
+    "rendererCreations": 1,
+    "canvasElementsCreated": 1,
+    "activeId": null,
+    "pixel": "transparent"
+  },
+  {
+    "navigation": "Back → geometry",
+    "canvasCount": 1,
+    "canvasInHost": true,
+    "canvasMark": "first",
+    "contextMark": "first",
+    "ids": {
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1
+    },
+    "rendererCreations": 1,
+    "canvasElementsCreated": 1,
+    "activeId": "diagnostic/geometry",
+    "pixel": "orange"
+  },
+  {
+    "navigation": "Forward → /work",
+    "canvasCount": 1,
+    "canvasInHost": true,
+    "canvasMark": "first",
+    "contextMark": "first",
+    "ids": {
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1
+    },
+    "rendererCreations": 1,
+    "canvasElementsCreated": 1,
+    "activeId": null,
+    "pixel": "transparent"
+  }
+]
