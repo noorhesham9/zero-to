@@ -12,6 +12,18 @@
 }
 .layer--content { position: relative; z-index: var(--z-content); flex: 1 0 auto; }
 
+/* The one shared canvas (Phase 02.3). It fills the fixed scene host; the renderer sizes its
+   drawing buffer from the host. Never focusable, never interactive (the host has no pointer events). */
+.scene-canvas { display: block; width: 100%; height: 100%; }
+
+/* Scene presentation (Phase 02.3). The scene is visible only where the content above it is
+   transparent. Sections opt in explicitly; nothing is made transparent globally.
+   - window: the section keeps its theme's text colours but drops its background, so the scene
+     shows through. Text placed over a scene needs its own contrast treatment.
+   - opaque: the section's theme background covers the scene (the default for themed sections). */
+.app [data-scene-presentation="window"] { background-color: transparent; }
+.app [data-scene-presentation="opaque"] { background-color: var(--color-bg); }
+
 /* Header (navigation / HUD layer). Minimal on desktop, logo + menu on mobile. */
 .site-header {
   position: sticky;

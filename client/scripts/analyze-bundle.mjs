@@ -11,6 +11,10 @@
 // initial JS+CSS exceeds the hard budget (Phase 00: about 250 KB gzip), and flags (exit 2) an
 // increase above the review threshold against bundle-baseline.json.
 // Phase 02.2 added an approximate per-package attribution of the initial JavaScript.
+// Phase 02.3 added, for the lazy renderer runtime: per-chunk packages, the transfer when the
+// renderer activates (runtime chunk + its static imports), a duplicate three.js runtime check,
+// and checks that diagnostics-only modules and unused helpers (stats-gl, three-mesh-bvh) are
+// absent from the production output. The baseline is never rebased automatically.
 // Report: reports/bundle-report.json (git-ignored).
 
 import { build } from "vite";
@@ -76,7 +80,34 @@ chunks.filter((chunk) => chunk.isEntry).forEach((chunk) => visit(chunk.fileName)
 const initialChunks = [...initial].map((name) => byName.get(name));
 const initialJs = initialChunks.map((chunk) => sizeOf(chunk.fileName));
 const initialCss = [...new Set(initialChunks.flatMap((chunk) => chunk.css))].map(sizeOf);
-const dynamicChunks = chunks.filter((chunk) => !initial.has(chunk.fileName)).map((chunk) => sizeOf(chunk.fileName));
+const chunkPackages = (chunk) => [...new Set(chunk.modules.map(packageOf).filter(Boolean))].sort();
+const dynamicChunks = chunks
+  .filter((chunk) => !initial.has(chunk.fileName))
+  .map((chunk) => ({ ...sizeOf(chunk.fileName), dynamicEntry: chunk.isDynamicEntry, packages: chunkPackages(chunk) }));
+
+// Transfer when the renderer activates: the runtime chunk and every chunk it imports statically
+// that is not already part of the initial entry.
+const closure = (name, seen = new Set()) => {
+  if (seen.has(name) || initial.has(name)) return seen;
+  seen.add(name);
+  for (const next of byName.get(name)?.imports ?? []) closure(next, seen);
+  return seen;
+};
+const runtimeChunk = chunks.find((chunk) => chunk.isDynamicEntry && chunk.modules.some((id) => /experience[\\/]rendering[\\/]RendererRuntime\.tsx$/.test(id)));
+const runtimeFiles = runtimeChunk ? [...closure(runtimeChunk.fileName)].map(sizeOf) : [];
+
+// One three.js runtime: every bundled three module must come from the same package directory.
+const threeRoots = [...new Set(chunks.flatMap((chunk) => chunk.modules)
+  .map((id) => id.replace(/\\/g, "/").match(/^(.*node_modules\/three)\//)?.[1])
+  .filter(Boolean))];
+const threeVersion = JSON.parse(readFileSync(join(root, "node_modules", "three", "package.json"), "utf8")).version;
+const allPackages = [...new Set(chunks.flatMap(chunkPackages))].sort();
+const FORBIDDEN_ANYWHERE = ["stats-gl", "three-mesh-bvh"];
+const forbiddenAnywhere = allPackages.filter((name) => FORBIDDEN_ANYWHERE.includes(name));
+// Diagnostics-only source must never reach the normal production build.
+const diagnosticModules = chunks.flatMap((chunk) => chunk.modules)
+  .filter((id) => /experience[\\/]diagnostics[\\/](scenes[\\/]|diagnosticScenes)|features[\\/]render-lab[\\/]/.test(id))
+  .map((id) => relative(root, id).replace(/\\/g, "/"));
 // Approximate attribution: rendered code of each module in the initial chunks, grouped by
 // package (application source counted as "(app)"), gzipped per group. Group gzip sizes do not
 // add up exactly to the chunk size because compression works across the whole file.
@@ -112,6 +143,14 @@ const report = {
     attribution,
   },
   dynamicChunks,
+  rendererActivation: {
+    chunks: runtimeFiles,
+    raw: sum(runtimeFiles, "raw"),
+    gzip: sum(runtimeFiles, "gzip"),
+  },
+  three: { version: threeVersion, runtimeCopies: threeRoots.map((path) => relative(root, path).replace(/\\/g, "/")) },
+  packagesInAnyChunk: allPackages,
+  diagnosticModulesInProduction: diagnosticModules,
   emittedAssets,
   publicCopied: { count: publicCopied.length, bytes: sum(publicCopied, "raw"), files: publicCopied },
   totalDistBytes: totalDist,
@@ -127,7 +166,10 @@ for (const item of [...initialJs, ...initialCss]) console.log(`  ${item.file.pad
 console.log(`  JS + CSS gzip-9: ${kb(report.initial.jsCssGzip)}  (baseline ${kb(baseline.jsCssGzip)}, ${baseline.source})`);
 console.log(`  npm packages in initial graph: ${initialPackages.join(", ") || "none"}`);
 console.log(`  approximate attribution (gzip-9 per group): ${attribution.map((a) => `${a.name} ${kb(a.gzip)}`).join(", ")}`);
-console.log(`\nDynamic chunks: ${dynamicChunks.length ? dynamicChunks.map((c) => `${c.file} ${kb(c.gzip)} gzip`).join(", ") : "none"}`);
+console.log(`\nDynamic chunks: ${dynamicChunks.length ? "" : "none"}`);
+for (const chunk of dynamicChunks) console.log(`  ${chunk.file.padEnd(34)} ${kb(chunk.raw).padStart(10)} raw  ${kb(chunk.gzip).padStart(10)} gzip-9  [${chunk.packages.join(", ") || "app only"}]`);
+console.log(`Renderer activation transfer (lazy, not initial): ${kb(report.rendererActivation.gzip)} gzip-9 in ${runtimeFiles.length} chunk(s)`);
+console.log(`three.js ${threeVersion}: ${threeRoots.length} runtime cop${threeRoots.length === 1 ? "y" : "ies"} bundled (${report.three.runtimeCopies.join(", ") || "none"})`);
 console.log(`Emitted src assets (lazy images etc.): ${emittedAssets.length} files, ${kb(sum(emittedAssets, "raw"))}`);
 console.log(`Copied public/ files: ${publicCopied.length} files, ${kb(report.publicCopied.bytes)} (served on request, not preloaded)`);
 console.log(`Total dist size: ${kb(totalDist)} (not the initial transfer size)`);
@@ -136,6 +178,18 @@ console.log("Report: reports/bundle-report.json\n");
 const leaked = initialPackages.filter((name) => FORBIDDEN_INITIAL.some((forbidden) => name === forbidden || name.startsWith(`${forbidden}/`)));
 if (leaked.length) {
   console.error(`FAIL: foundation or test packages in the initial entry: ${leaked.join(", ")}`);
+  process.exit(1);
+}
+if (threeRoots.length > 1) {
+  console.error(`FAIL: more than one three.js runtime bundled: ${report.three.runtimeCopies.join(", ")}`);
+  process.exit(1);
+}
+if (forbiddenAnywhere.length) {
+  console.error(`FAIL: unverified helper packages bundled: ${forbiddenAnywhere.join(", ")}`);
+  process.exit(1);
+}
+if (diagnosticModules.length) {
+  console.error(`FAIL: diagnostics-only modules in the production build: ${diagnosticModules.join(", ")}`);
   process.exit(1);
 }
 if (report.initial.jsCssGzip > baseline.hardBudgetJsCssGzip) {

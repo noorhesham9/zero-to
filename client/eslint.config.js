@@ -27,7 +27,7 @@ const tsRecommended = tseslint.configs.recommended.map((config) => ({
 }))
 
 export default [
-  { ignores: ['dist', 'test-results', 'playwright-report', 'reports', 'coverage'] },
+  { ignores: ['dist', 'dist-diagnostics', 'test-results', 'playwright-report', 'reports', 'coverage'] },
 
   // Node-side tooling: bundle analysis script and tool configs.
   {
@@ -71,6 +71,13 @@ export default [
       'react/prop-types': 'off',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
+  },
+
+  // React Three Fiber JSX (Phase 02.3): three.js properties such as geometry, position and args
+  // are not DOM attributes. TypeScript checks them against R3F's ThreeElements types instead.
+  {
+    files: ['src/experience/**/*.tsx'],
+    rules: { 'react/no-unknown-property': 'off' },
   },
 
   // Playwright end-to-end tests and their fixtures run in Node, not the browser.
