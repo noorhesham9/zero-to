@@ -48,7 +48,7 @@ export default defineConfig({
     // Phase 02.4 motion, interaction and hybrid composition tests (diagnostics build).
     {
       name: "motion-desktop",
-      testMatch: /motion[\\/](unified|scroll|hold|composition|transitions|stress)\.spec\.js/,
+      testMatch: /motion[\\/](unified|scroll|hold|composition|transitions|stress|fallback)\.spec\.js/,
       use: { ...devices["Desktop Chrome"], baseURL: DIAGNOSTICS_URL },
     },
     {
@@ -75,7 +75,7 @@ export default defineConfig({
     ...(process.env.ZT_HARDWARE_GPU
       ? [{
           name: "hardware-gpu-chrome",
-          testMatch: /hardware[\\/]hardware-gpu\.smoke\.js/,
+          testMatch: /hardware[\\/]hardware-(gpu|composition)\.smoke\.js/,
           use: {
             ...devices["Desktop Chrome"], channel: "chrome", headless: false, viewport: { width: 1280, height: 720 }, baseURL: DIAGNOSTICS_URL,
             // Playwright normally keeps hidden and occluded pages running; drop only those automation
