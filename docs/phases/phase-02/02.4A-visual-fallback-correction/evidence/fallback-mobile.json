@@ -1,0 +1,126 @@
+{
+  "lost": {
+    "emptyArea": {
+      "background": "#08090D",
+      "whiteShare": 0
+    },
+    "headlineFront": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.364
+    },
+    "headlineBehind": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.42
+    },
+    "label": {
+      "background": "#08090D",
+      "foreground": "#C9FF38",
+      "painted": "#C9FF38",
+      "computedRatio": 16.91,
+      "paintedRatio": 16.91,
+      "whiteShare": 0
+    },
+    "playButton": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.068
+    },
+    "reverseButton": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.067
+    },
+    "progressLabel": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.026
+    },
+    "slider": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#99C8FF",
+      "computedRatio": 18.08,
+      "paintedRatio": 11.43,
+      "whiteShare": 0
+    }
+  },
+  "restored": {
+    "emptyArea": {
+      "background": "#08090D",
+      "whiteShare": 0
+    },
+    "headlineFront": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.364
+    },
+    "headlineBehind": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.42
+    },
+    "label": {
+      "background": "#08090D",
+      "foreground": "#C9FF38",
+      "painted": "#C9FF38",
+      "computedRatio": 16.91,
+      "paintedRatio": 16.91,
+      "whiteShare": 0
+    },
+    "playButton": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.068
+    },
+    "reverseButton": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.067
+    },
+    "progressLabel": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.026
+    },
+    "slider": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#99C8FF",
+      "computedRatio": 18.08,
+      "paintedRatio": 11.43,
+      "whiteShare": 0
+    }
+  }
+}
