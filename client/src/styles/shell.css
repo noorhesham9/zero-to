@@ -19,13 +19,22 @@
    placed inside the scene host (z-index 0) paints behind it. */
 .scene-canvas { position: relative; z-index: 1; }
 
-/* Scene presentation (Phase 02.3). The scene is visible only where the content above it is
-   transparent. Sections opt in explicitly; nothing is made transparent globally.
-   - window: the section keeps its theme's text colours but drops its background, so the scene
-     shows through. Text placed over a scene needs its own contrast treatment.
-   - opaque: the section's theme background covers the scene (the default for themed sections). */
-.app [data-scene-presentation="window"] { background-color: transparent; }
+/* Scene presentation (Phase 02.3, corrected in 02.4A). The scene is visible only where the content
+   above it is transparent. Sections opt in explicitly; nothing is made transparent globally.
+   - window: transparent ONLY while the scene is live (#scene-host[data-scene-visual="live"]); the
+     section keeps its theme's text colours and the scene shows through. Text placed over a live
+     scene needs its own contrast treatment. In every fallback state (no renderer, loading, WebGL
+     unavailable, context lost or restoring, failed) the window paints its own theme background
+     (light or dark), so its text keeps the theme's contrast.
+   - opaque: the section's theme background always covers the scene.
+   The scene host is the first child of .app, so a sibling selector reaches the content layer. */
+.app [data-scene-presentation="window"],
 .app [data-scene-presentation="opaque"] { background-color: var(--color-bg); }
+.layer--scene[data-scene-visual="live"] ~ .layer--content [data-scene-presentation="window"] { background-color: transparent; }
+/* Only a live renderer's canvas is shown. Chromium composites a canvas whose WebGL context is lost
+   as opaque white whenever it is repainted (layout or style changes in the scene host, resize),
+   which would cover the page background behind every transparent scene window. */
+.layer--scene:not([data-scene-visual="live"]) .scene-canvas { visibility: hidden; }
 
 /* Header (navigation / HUD layer). Minimal on desktop, logo + menu on mobile. */
 .site-header {

@@ -79,6 +79,19 @@ export const initialRendererState: RendererState = Object.freeze({
 export const isRendererMounted = (state: RendererState) =>
   state.status === "initializing" || state.status === "ready" || state.status === "context-lost";
 
+/**
+ * What the DOM may assume about the shared canvas (Phase 02.4A).
+ *   live      the renderer is ready and its context is valid: the canvas is shown and scene windows
+ *             are transparent so the scene shows through.
+ *   fallback  every other status (dormant, unsupported, loading, initializing, context-lost — also
+ *             while restoration is pending —, failed, shutdown): the canvas is hidden and scene
+ *             windows paint their own theme background (light or dark), so text keeps its contrast.
+ * Hiding a lost canvas is required, not cosmetic: Chromium composites a WebGL canvas whose context
+ * is lost as opaque white as soon as anything repaints it (PHASE-02.4A-ROOT-CAUSE-REPORT.md).
+ */
+export type SceneVisual = "live" | "fallback";
+export const sceneVisualOf = (state: RendererState): SceneVisual => (state.status === "ready" ? "live" : "fallback");
+
 export const canRetry = (state: RendererState, policy: RendererPolicy = RENDERER_POLICY) =>
   state.status === "failed" && state.initAttempts < policy.maxInitAttempts && state.contextLosses <= policy.maxContextLosses;
 

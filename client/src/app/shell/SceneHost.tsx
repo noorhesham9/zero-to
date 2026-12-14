@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useMatches } from "react-router-dom";
 import { sceneRegistry } from "../../experience/scenes/SceneRegistry";
 import { sceneForMatches } from "../../experience/scenes/routeScenes";
-import { isRendererMounted, rendererController } from "../../experience/rendering/rendererState";
+import { isRendererMounted, rendererController, sceneVisualOf } from "../../experience/rendering/rendererState";
 import { hasWebGL2Api } from "../../experience/rendering/capability";
 import { loadRendererRuntime } from "../../experience/rendering/runtimeLoader";
 import type { RendererRuntimeModule } from "../../experience/rendering/RendererRuntime";
@@ -73,6 +73,7 @@ export function SceneHost() {
       className="layer layer--scene"
       data-layer="scene"
       data-renderer-status={renderer.status}
+      data-scene-visual={sceneVisualOf(renderer)}
       aria-hidden="true"
     >
       {Runtime && isRendererMounted(renderer) ? (

@@ -6,6 +6,7 @@ import {
   initialRendererState,
   isRendererMounted,
   rendererReducer,
+  sceneVisualOf,
   type RendererEvent,
   type RendererState,
 } from "../../src/experience/rendering/rendererState";
@@ -109,5 +110,37 @@ describe("renderer state machine", () => {
   it("detects the WebGL 2 API without creating a context", () => {
     expect(hasWebGL2Api({} as typeof globalThis)).toBe(false);
     expect(hasWebGL2Api({ WebGL2RenderingContext: function WebGL2RenderingContext() {} } as unknown as typeof globalThis)).toBe(true);
+  });
+});
+
+// Phase 02.4A: the DOM shows the shared canvas (and makes scene windows transparent) only while the
+// renderer is live. Every other state is a fallback in which the canvas is hidden — a lost WebGL
+// canvas composites as opaque white in Chromium once repainted.
+describe("scene visual state (Phase 02.4A)", () => {
+  it("is live only while the renderer is ready", () => {
+    expect(sceneVisualOf(initialRendererState)).toBe("fallback"); // dormant
+    expect(sceneVisualOf(run([{ type: "activate", webgl2Api: false }]))).toBe("fallback"); // unsupported
+    const loading = run([{ type: "activate", webgl2Api: true }]);
+    expect(sceneVisualOf(loading)).toBe("fallback");
+    const initializing = rendererReducer(loading, { type: "runtime-loaded" });
+    expect(sceneVisualOf(initializing)).toBe("fallback");
+    expect(sceneVisualOf(rendererReducer(loading, { type: "runtime-failed", error: "chunk" }))).toBe("fallback");
+    expect(sceneVisualOf(rendererReducer(initializing, { type: "renderer-failed", error: "null context" }))).toBe("fallback");
+    expect(sceneVisualOf(ready())).toBe("live");
+  });
+
+  it("falls back for the whole context loss and returns to live only on restoration", () => {
+    const lost = rendererReducer(ready(), { type: "context-lost" });
+    expect(lost.status).toBe("context-lost");
+    expect(sceneVisualOf(lost)).toBe("fallback"); // restoration pending
+    expect(sceneVisualOf(rendererReducer(lost, { type: "context-restored" }))).toBe("live");
+    expect(sceneVisualOf(rendererReducer(lost, { type: "restore-timeout" }))).toBe("fallback");
+    expect(sceneVisualOf(rendererReducer(ready(), { type: "shutdown" }))).toBe("fallback");
+  });
+
+  it("covers every renderer status explicitly", () => {
+    const statuses = ["dormant", "unsupported", "loading", "initializing", "ready", "context-lost", "failed", "shutdown"] as const;
+    const visual = Object.fromEntries(statuses.map((status) => [status, sceneVisualOf({ ...initialRendererState, status })]));
+    expect(visual).toEqual({ dormant: "fallback", unsupported: "fallback", loading: "fallback", initializing: "fallback", ready: "live", "context-lost": "fallback", failed: "fallback", shutdown: "fallback" });
   });
 });
