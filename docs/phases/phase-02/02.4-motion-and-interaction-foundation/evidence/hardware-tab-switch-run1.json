@@ -1,0 +1,30 @@
+{
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "startedAt": "2026-12-14T07:33:10.030Z",
+  "steps": [
+    {
+      "name": "lab tab in front (continuous Scene B)",
+      "visibility": "visible",
+      "frameloop": "always",
+      "framesPerSecond": 75
+    },
+    {
+      "name": "second tab in front (lab tab in background)",
+      "visibility": "hidden",
+      "frameloop": "never",
+      "framesPerSecond": 0
+    },
+    {
+      "name": "lab tab in front again",
+      "visibility": "visible",
+      "frameloop": "always",
+      "framesPerSecond": 76
+    }
+  ],
+  "version": "Chrome/159.0.8154.58",
+  "backend": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "pass": true
+}

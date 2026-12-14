@@ -1,0 +1,38 @@
+{
+  "scheduler": {
+    "frameSubscribers": 1,
+    "tickerListenerAttached": true,
+    "ticks": 37,
+    "renderRequests": 0,
+    "renderRequestsRefused": 0
+  },
+  "liveTimelines": 1,
+  "activeTimelines": 1,
+  "liveScopes": 2,
+  "scopeOwners": [
+    "lab:ownership",
+    "scene:diagnostic/motion"
+  ],
+  "gsapActiveAnimations": 2,
+  "scrollTriggers": 0,
+  "pinSpacers": 0,
+  "ownershipClaims": 1,
+  "eventListeners": 0,
+  "channelListeners": {
+    "unified": 1,
+    "scroll": 1,
+    "composition": 0,
+    "transition": 0,
+    "hold": 1,
+    "ambient": 1
+  },
+  "poseListeners": 0,
+  "channels": {
+    "unified": 0,
+    "scroll": 0,
+    "composition": 0,
+    "transition": 0,
+    "hold": 0,
+    "ambient": 0.145625
+  }
+}

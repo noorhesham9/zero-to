@@ -1,0 +1,73 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "note": "Pixel classes of real page screenshots (compositor output). Regions: inner 60% square of the sphere silhouette.",
+  "sphereOverFrontText": {
+    "progress": 0.205,
+    "pose": {
+      "x": 245.346665,
+      "y": 282.1526451199023,
+      "r": 59.985
+    },
+    "pixels": {
+      "white": 1754,
+      "blue": 3397,
+      "orange": 0,
+      "dark": 0,
+      "other": 33,
+      "total": 5184
+    }
+  },
+  "sphereOverBehindText": {
+    "progress": 0.71,
+    "pose": {
+      "x": 722.818105,
+      "y": 275.7277508934282,
+      "r": 59.985
+    },
+    "pixels": {
+      "white": 0,
+      "blue": 5169,
+      "orange": 0,
+      "dark": 0,
+      "other": 15,
+      "total": 5184
+    }
+  },
+  "behindTextOutsideSilhouette": {
+    "white": 3193,
+    "blue": 0,
+    "orange": 140,
+    "dark": 3573,
+    "other": 272,
+    "total": 7178
+  },
+  "backLayerBand": {
+    "white": 31079,
+    "blue": 11897,
+    "orange": 6821,
+    "dark": 311032,
+    "other": 10371,
+    "total": 371200
+  },
+  "backLayerUnderSphere": {
+    "canvasHidden": {
+      "white": 432,
+      "blue": 0,
+      "orange": 391,
+      "dark": 10329,
+      "other": 512,
+      "total": 11664
+    },
+    "canvasShown": {
+      "white": 432,
+      "blue": 10357,
+      "orange": 24,
+      "dark": 588,
+      "other": 263,
+      "total": 11664
+    }
+  }
+}
