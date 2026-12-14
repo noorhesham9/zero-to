@@ -22,6 +22,7 @@ import type { SceneId } from "../scenes/contracts";
 import { resourceLedger, sharedResources } from "../resources/ResourceScope";
 import { COLOR_MANAGEMENT, DPR_RANGE, RENDERER_PARAMETERS } from "./rendererConfig";
 import type { RendererController } from "./rendererState";
+import { getRenderBridge, setRenderBridge } from "./renderBridge";
 import {
   DIAGNOSTICS_GLOBAL,
   directorSnapshotStore,
@@ -135,6 +136,12 @@ class RuntimeSession {
     renderCounters.rendererInitMs = Math.round(performance.now() - startedAt);
     root.render(<SceneStage session={this} />);
     this.listen();
+    // Phase 02.4: let motion code request frames and see availability without importing the runtime.
+    setRenderBridge({
+      invalidate: () => this.invalidate(),
+      isAvailable: () => this.renderer !== null && !this.contextLost && !this.disposed,
+      director: this.director,
+    });
   }
 
   private listen() {
@@ -256,6 +263,7 @@ class RuntimeSession {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    if (getRenderBridge()?.director === this.director) setRenderBridge(null);
     this.clearRestoreTimer();
     this.director.shutdown();
     directorSnapshotStore.set(this.director.getSnapshot());

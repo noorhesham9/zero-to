@@ -21,6 +21,12 @@
 // successful scenes. When the next scene fails, the previous one is retired too, because it no
 // longer matches the request (the canvas then shows nothing; the DOM is complete).
 //
+// Transitions (Phase 02.4): an optional SceneTransitionDriver runs an "out" phase after the next
+// scene is prepared and before it commits (the outgoing scene is still active, so the transition
+// never runs against disposed resources), and an "in" phase after the commit. Both receive the
+// request's AbortSignal: a newer request, context loss or shutdown cancels them, and a cancelled
+// "out" phase never commits. A driver error that is not a cancellation falls back to a cut.
+//
 // Disposal timing: while a view is attached (the R3F stage), retired scenes are disposed only
 // after the view confirms it no longer renders them (viewCommitted()). Disposing GPU resources
 // that a mounted mesh still references would make three.js upload them again on the next frame.
@@ -33,6 +39,7 @@ export type DirectorStatus =
   | "idle"
   | "loading"
   | "preparing"
+  | "transitioning"
   | "entering"
   | "active"
   | "failed"
@@ -52,6 +59,24 @@ export interface DirectorSnapshot {
   failedId: SceneId | null;
   error: string | null;
   generation: number;
+  /** The running technical transition, if any. */
+  transition: { phase: TransitionPhase; fromId: SceneId | null; toId: SceneId; token: number } | null;
+}
+
+export type TransitionPhase = "out" | "in";
+
+export interface TransitionContext {
+  phase: TransitionPhase;
+  fromId: SceneId | null;
+  toId: SceneId;
+  /** The request token: a transition belongs to exactly one director request. */
+  token: number;
+  /** Aborted when the request is superseded, the context is lost or the director shuts down. */
+  signal: AbortSignal;
+}
+
+export interface SceneTransitionDriver {
+  run(context: TransitionContext): Promise<void>;
 }
 
 export type DirectorEventType =
@@ -70,6 +95,9 @@ export type DirectorEventType =
   | "fail"
   | "suspend"
   | "resume"
+  | "transition-start"
+  | "transition-end"
+  | "transition-cancel"
   | "shutdown"
   | "ignored";
 
@@ -126,6 +154,9 @@ export class SceneDirector {
   private error: string | null = null;
   private generation = 0;
   private viewAttached = false;
+  private transitionDriver: SceneTransitionDriver | null = null;
+  private transition: DirectorSnapshot["transition"] = null;
+  private inPhase: AbortController | null = null;
   private readonly retired: ActiveEntry[] = [];
   private readonly listeners = new Set<() => void>();
   private snapshot: DirectorSnapshot;
@@ -163,6 +194,7 @@ export class SceneDirector {
     }
 
     if (id === null) {
+      this.abortInPhase("cleared");
       this.cancelPending("cleared");
       this.retireActive("cleared");
       this.failedId = null;
@@ -208,6 +240,7 @@ export class SceneDirector {
   suspend(detail = "context lost"): void {
     if (this.status === "shutdown" || this.status === "suspended") return;
     this.log("suspend", this.requestedId, detail);
+    this.abortInPhase("suspended");
     this.cancelPending("suspended");
     this.retireActive("context-lost", true);
     this.setStatus("suspended");
@@ -227,11 +260,17 @@ export class SceneDirector {
   shutdown(): void {
     if (this.status === "shutdown") return;
     this.log("shutdown", this.active?.id ?? null);
+    this.abortInPhase("shutdown");
     this.cancelPending("shutdown");
     this.viewAttached = false;
     this.retireActive("shutdown", true);
     this.flushRetired();
     this.setStatus("shutdown");
+  }
+
+  /** Install (or remove with null) the technical transition driver. */
+  setTransitionDriver(driver: SceneTransitionDriver | null): void {
+    this.transitionDriver = driver;
   }
 
   /** Called by the view that renders the active scene. Returns a detach function. */
@@ -269,6 +308,7 @@ export class SceneDirector {
       this.fail(id, token, new UnknownSceneError(id));
       return;
     }
+    this.abortInPhase("superseded");
     const pending: PendingRequest = {
       id,
       token,
@@ -314,6 +354,24 @@ export class SceneDirector {
         return;
       }
 
+      const from = this.active;
+      if (this.transitionDriver && from) {
+        this.transition = { phase: "out", fromId: from.id, toId: id, token };
+        this.setStatus("transitioning");
+        this.log("transition-start", id, `out from ${from.id}`, token);
+        try {
+          await this.transitionDriver.run({ phase: "out", fromId: from.id, toId: id, token, signal: pending.controller.signal });
+        } catch (error) {
+          if (this.isCurrent(pending)) this.log("fail", id, `transition out: ${errorMessage(error)} (cut instead)`, token);
+        }
+        if (this.transition?.token === token) this.transition = null;
+        if (!this.isCurrent(pending)) {
+          this.log("transition-cancel", id, "superseded during out phase", token);
+          this.discard(pending, prepared, "transition cancelled before commit");
+          return;
+        }
+      }
+
       this.setStatus("entering");
       try {
         prepared.enter?.({
@@ -329,7 +387,9 @@ export class SceneDirector {
         return;
       }
       this.log("enter", id, undefined, token);
+      const fromId = this.active?.id ?? null;
       this.commit(pending, prepared);
+      this.startInPhase(fromId, id, token);
     } catch (error) {
       if (!this.isCurrent(pending)) {
         // A cancelled request may reject (for example with an AbortError). That is expected.
@@ -358,6 +418,36 @@ export class SceneDirector {
     this.hooks.invalidate?.();
   }
 
+  private startInPhase(fromId: SceneId | null, toId: SceneId, token: number) {
+    const driver = this.transitionDriver;
+    if (!driver || fromId === null) return;
+    const controller = new AbortController();
+    this.inPhase = controller;
+    this.transition = { phase: "in", fromId, toId, token };
+    this.emit();
+    driver.run({ phase: "in", fromId, toId, token, signal: controller.signal }).then(
+      () => this.endInPhase(controller, token, "transition-end"),
+      () => this.endInPhase(controller, token, controller.signal.aborted ? "transition-cancel" : "transition-end"),
+    );
+  }
+
+  private endInPhase(controller: AbortController, token: number, type: "transition-end" | "transition-cancel") {
+    if (this.inPhase === controller) this.inPhase = null;
+    if (this.transition?.token === token && this.transition.phase === "in") {
+      this.transition = null;
+      this.emit();
+    }
+    this.log(type, this.active?.id ?? null, "in phase", token);
+  }
+
+  private abortInPhase(reason: string) {
+    const controller = this.inPhase;
+    if (!controller) return;
+    this.inPhase = null;
+    controller.abort(reason);
+    if (this.transition?.phase === "in") this.transition = null;
+  }
+
   private fail(id: SceneId, token: number, error: unknown) {
     this.failedId = id;
     this.error = errorMessage(error);
@@ -371,6 +461,7 @@ export class SceneDirector {
     this.pending = null;
     this.log("cancel", pending.id, reason, pending.token);
     pending.controller.abort(reason);
+    if (this.transition?.token === pending.token) this.transition = null;
     // Close the scope now: anything the cancelled prepare() allocates later is disposed at once.
     pending.scope.dispose();
     if (this.active && this.status !== "suspended" && this.status !== "shutdown") this.status = "active";
@@ -444,6 +535,7 @@ export class SceneDirector {
       failedId: this.failedId,
       error: this.error,
       generation: this.generation,
+      transition: this.transition ? { ...this.transition } : null,
     });
   }
 
