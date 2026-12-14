@@ -23,6 +23,22 @@ const developmentRoutes = import.meta.env.DEV
     }]
   : [];
 
+// Render lab (Phase 02.3): development server and the dedicated diagnostics build
+// (`vite build --mode diagnostics`) only. Both conditions are replaced with `false` in the normal
+// production build, so the lab page, the diagnostic scenes and their fixtures are removed.
+const renderLabRoutes = import.meta.env.DEV || import.meta.env.MODE === "diagnostics"
+  ? [{
+      path: "__render-lab/:scene?",
+      lazy: async () => {
+        const [lab, scenes] = await Promise.all([
+          import("../features/render-lab/RenderLabPage"),
+          import("../features/render-lab/renderLabScenes"),
+        ]);
+        return { Component: lab.RenderLabPage, handle: scenes.renderLabHandle };
+      },
+    }]
+  : [];
+
 export const router = createBrowserRouter([
   {
     path: paths.home,
@@ -33,6 +49,7 @@ export const router = createBrowserRouter([
       { path: "work", element: <WorkArchivePage /> },
       { path: "work/:slug", element: <ProjectPage /> },
       ...developmentRoutes,
+      ...renderLabRoutes,
       { path: "*", element: <NotFoundPage /> },
     ],
   },

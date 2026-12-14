@@ -1,0 +1,53 @@
+/* Render lab (Phase 02.3, development and diagnostics builds only). Technical layout, not art direction. */
+
+.render-lab__window {
+  position: relative;
+  min-height: calc(var(--viewport-height) - var(--header-height));
+  display: grid;
+  align-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--gutter);
+  color: var(--zt-editorial-white);
+}
+
+/* Text placed over the scene needs its own contrast: a dark translucent backing. */
+.render-lab__copy,
+.render-lab__panel {
+  max-width: 38rem;
+  padding: var(--space-4) var(--space-5);
+  background: rgb(8 9 13 / 0.72);
+  border: 1px solid rgb(245 244 240 / 0.18);
+  border-radius: var(--radius-md);
+}
+
+.render-lab__label {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--zt-energy-lime);
+}
+
+.render-lab__title { margin: 0; font-size: clamp(2.5rem, 8vw, 6rem); line-height: 0.95; }
+.render-lab__lead { margin: var(--space-3) 0 0; }
+
+.render-lab__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+.render-lab__links a { color: inherit; }
+.render-lab__links a[aria-current="page"] { color: var(--zt-energy-lime); }
+
+.render-lab__status { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-4); font-family: var(--font-mono); font-size: 0.875rem; }
+.render-lab__status dt { color: rgb(245 244 240 / 0.7); }
+.render-lab__status dd { margin: 0; overflow-wrap: anywhere; }
+
+.render-lab__events { margin: 0 0 var(--space-4); font-family: var(--font-mono); font-size: 0.75rem; }
+.render-lab__events ol { margin: var(--space-2) 0 0; padding-left: var(--space-5); }
+
+.render-lab__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+.render-lab__opaque {
+  min-height: 60vh;
+  padding: var(--space-8) var(--gutter);
+}
+
+.render-lab__dialog { max-width: min(32rem, calc(100vw - 2 * var(--space-5))); }
