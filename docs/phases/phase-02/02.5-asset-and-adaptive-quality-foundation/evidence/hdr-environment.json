@@ -1,0 +1,83 @@
+{
+  "without": [
+    [
+      11,
+      25,
+      91,
+      255
+    ],
+    [
+      7,
+      18,
+      73,
+      255
+    ],
+    [
+      19,
+      36,
+      119,
+      255
+    ],
+    [
+      7,
+      18,
+      74,
+      255
+    ]
+  ],
+  "withEnvironment": [
+    [
+      20,
+      42,
+      175,
+      255
+    ],
+    [
+      11,
+      23,
+      88,
+      255
+    ],
+    [
+      24,
+      46,
+      175,
+      255
+    ],
+    [
+      11,
+      23,
+      90,
+      255
+    ]
+  ],
+  "difference": 57.5,
+  "entry": {
+    "key": "diag/studio-hdr@1#hdr",
+    "id": "diag/studio-hdr",
+    "variant": "hdr",
+    "family": "environment",
+    "stage": "ready",
+    "refs": 1,
+    "consumers": {
+      "scene:environment": 1
+    },
+    "orphaned": false,
+    "bytesEstimate": 188416,
+    "transfer": {
+      "loaded": 8314,
+      "total": null
+    },
+    "tracked": 2,
+    "gpuGeneration": 1,
+    "facts": {
+      "format": "Radiance RGBE",
+      "width": 64,
+      "height": 32,
+      "dataType": "half float",
+      "transferBytes": 8314,
+      "pmrem": "336×64",
+      "generation": 1
+    }
+  }
+}

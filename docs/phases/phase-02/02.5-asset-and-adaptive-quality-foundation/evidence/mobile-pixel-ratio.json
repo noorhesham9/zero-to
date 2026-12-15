@@ -1,0 +1,33 @@
+{
+  "deviceRatio": 2.625,
+  "observed": {
+    "ultra": {
+      "width": 824,
+      "height": 1678,
+      "cssWidth": 412,
+      "cssHeight": 839,
+      "dpr": 2
+    },
+    "high": {
+      "width": 700,
+      "height": 1426,
+      "cssWidth": 412,
+      "cssHeight": 839,
+      "dpr": 1.7
+    },
+    "balanced": {
+      "width": 401,
+      "height": 818,
+      "cssWidth": 412,
+      "cssHeight": 839,
+      "dpr": 0.975
+    },
+    "lite": {
+      "width": 206,
+      "height": 419,
+      "cssWidth": 412,
+      "cssHeight": 839,
+      "dpr": 0.5
+    }
+  }
+}

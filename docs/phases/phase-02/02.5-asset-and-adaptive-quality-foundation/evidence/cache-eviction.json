@@ -1,0 +1,48 @@
+{
+  "baseline": {
+    "kinds": {},
+    "live": 0,
+    "repeatedDisposals": 0,
+    "lateRegistrations": 0,
+    "disposalErrors": 0
+  },
+  "after": {
+    "kinds": {
+      "texture": {
+        "created": 3,
+        "disposed": 3,
+        "live": 0
+      },
+      "geometry": {
+        "created": 2,
+        "disposed": 2,
+        "live": 0
+      },
+      "material": {
+        "created": 2,
+        "disposed": 2,
+        "live": 0
+      }
+    },
+    "live": 0,
+    "repeatedDisposals": 0,
+    "lateRegistrations": 0,
+    "disposalErrors": 0
+  },
+  "counters": {
+    "requests": 8,
+    "deduplicated": 0,
+    "cacheHits": 2,
+    "cancelledQueued": 0,
+    "cancelledTransfers": 0,
+    "orphaned": 0,
+    "reattached": 0,
+    "lateResultsDisposed": 0,
+    "evictions": 6,
+    "failures": 0,
+    "fallbacksUsed": 0,
+    "rebuilds": 0,
+    "entriesCreated": 6,
+    "entriesDisposed": 6
+  }
+}

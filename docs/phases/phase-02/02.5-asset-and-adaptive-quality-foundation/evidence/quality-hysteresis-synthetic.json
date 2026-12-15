@@ -1,0 +1,39 @@
+{
+  "history": [
+    {
+      "at": 2760.8000000044703,
+      "from": "high",
+      "to": "balanced",
+      "fromScale": 0.85,
+      "toScale": 0.65,
+      "cause": "signals"
+    },
+    {
+      "at": 10717.20000000298,
+      "from": "balanced",
+      "to": "lite",
+      "fromScale": 0.65,
+      "toScale": 0.5,
+      "cause": "sustained frame time p90 45.0 ms (synthetic samples)"
+    },
+    {
+      "at": 29251.90000000596,
+      "from": "lite",
+      "to": "balanced",
+      "fromScale": 0.5,
+      "toScale": 0.65,
+      "cause": "sustained headroom p90 16.0 ms (synthetic samples)"
+    },
+    {
+      "at": 33708,
+      "from": "balanced",
+      "to": "lite",
+      "fromScale": 0.65,
+      "toScale": 0.5,
+      "cause": "sustained frame time p90 45.0 ms (synthetic samples)"
+    }
+  ],
+  "lockedTiers": [
+    "balanced"
+  ]
+}

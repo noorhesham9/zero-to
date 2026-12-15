@@ -1,0 +1,78 @@
+{
+  "observed": [
+    {
+      "tier": "ultra",
+      "canvas": {
+        "width": 1280,
+        "height": 720,
+        "cssWidth": 1280,
+        "cssHeight": 720,
+        "dpr": 1
+      },
+      "variant": "ultra",
+      "triangles": 5120,
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      }
+    },
+    {
+      "tier": "high",
+      "canvas": {
+        "width": 1088,
+        "height": 612,
+        "cssWidth": 1280,
+        "cssHeight": 720,
+        "dpr": 0.85
+      },
+      "variant": "high",
+      "triangles": 1280,
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      }
+    },
+    {
+      "tier": "balanced",
+      "canvas": {
+        "width": 832,
+        "height": 468,
+        "cssWidth": 1280,
+        "cssHeight": 720,
+        "dpr": 0.65
+      },
+      "variant": "balanced",
+      "triangles": 320,
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      }
+    },
+    {
+      "tier": "lite",
+      "canvas": {
+        "width": 640,
+        "height": 360,
+        "cssWidth": 1280,
+        "cssHeight": 720,
+        "dpr": 0.5
+      },
+      "variant": "lite-poster",
+      "triangles": null,
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      }
+    }
+  ],
+  "identity": {
+    "canvasId": 1,
+    "rendererId": 1,
+    "contextId": 1
+  },
+  "qualityApplications": 6
+}

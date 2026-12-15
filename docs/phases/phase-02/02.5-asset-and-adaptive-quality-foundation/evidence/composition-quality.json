@@ -1,0 +1,108 @@
+{
+  "observed": [
+    {
+      "tier": "ultra",
+      "pose": {
+        "x": 448.626585,
+        "y": 269.18572770628174,
+        "r": 59.985
+      },
+      "mask": {
+        "x": -136.11,
+        "y": 15.58,
+        "r": 59.98
+      },
+      "dpr": 1
+    },
+    {
+      "tier": "high",
+      "pose": {
+        "x": 448.626585,
+        "y": 269.18572770628174,
+        "r": 59.985
+      },
+      "mask": {
+        "x": -136.11,
+        "y": 15.58,
+        "r": 59.98
+      },
+      "dpr": 0.85
+    },
+    {
+      "tier": "balanced",
+      "pose": {
+        "x": 448.626585,
+        "y": 269.18572770628174,
+        "r": 59.985
+      },
+      "mask": {
+        "x": -136.11,
+        "y": 15.58,
+        "r": 59.98
+      },
+      "dpr": 0.65
+    }
+  ],
+  "liteReadable": {
+    "emptyArea": {
+      "background": "#08090D",
+      "whiteShare": 0
+    },
+    "headlineFront": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.365
+    },
+    "headlineBehind": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.42
+    },
+    "label": {
+      "background": "#08090D",
+      "foreground": "#C9FF38",
+      "painted": "#C9FF38",
+      "computedRatio": 16.91,
+      "paintedRatio": 16.91,
+      "whiteShare": 0
+    },
+    "playButton": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.04
+    },
+    "reverseButton": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.039
+    },
+    "progressLabel": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#F5F4F0",
+      "computedRatio": 18.08,
+      "paintedRatio": 18.08,
+      "whiteShare": 0.011
+    },
+    "slider": {
+      "background": "#08090D",
+      "foreground": "#F5F4F0",
+      "painted": "#99C8FF",
+      "computedRatio": 18.08,
+      "paintedRatio": 11.43,
+      "whiteShare": 0
+    }
+  }
+}

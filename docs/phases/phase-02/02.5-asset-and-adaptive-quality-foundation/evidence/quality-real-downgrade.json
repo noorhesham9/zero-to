@@ -1,0 +1,42 @@
+{
+  "initial": {
+    "effectiveTier": "balanced"
+  },
+  "history": [
+    {
+      "at": 465.6000000014901,
+      "from": "high",
+      "to": "balanced",
+      "fromScale": 0.85,
+      "toScale": 0.65,
+      "cause": "signals"
+    },
+    {
+      "at": 6498.5,
+      "from": "balanced",
+      "to": "lite",
+      "fromScale": 0.65,
+      "toScale": 0.5,
+      "cause": "sustained frame time p90 536.2 ms"
+    },
+    {
+      "at": 13818.10000000149,
+      "from": "lite",
+      "to": "lite",
+      "fromScale": 0.5,
+      "toScale": 0.35,
+      "cause": "sustained frame time p90 302.8 ms"
+    }
+  ],
+  "sampler": {
+    "frames": 89,
+    "accepted": 52,
+    "discardedWarmup": 34,
+    "discardedGaps": 0,
+    "windows": 14,
+    "resets": {
+      "quality-change": 3
+    },
+    "lastWindow": null
+  }
+}

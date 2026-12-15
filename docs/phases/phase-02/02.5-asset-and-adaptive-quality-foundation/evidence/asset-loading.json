@@ -1,0 +1,142 @@
+{
+  "scene": {
+    "scene": "diagnostic/assets",
+    "markerVariant": "balanced",
+    "markerKind": "model",
+    "markerTriangles": 320,
+    "patternAsset": "diag/pattern-ktx2",
+    "patternFormat": "ASTC 4x4",
+    "environment": "disabled-by-quality",
+    "environmentGeneration": null,
+    "instances": 1,
+    "commits": 1
+  },
+  "quality": {
+    "effectiveTier": "balanced",
+    "reasons": [
+      "start: high (moderate default, refined by measurement)",
+      "software renderer: automatic quality capped at balanced"
+    ]
+  },
+  "entries": [
+    {
+      "key": "diag/pattern-ktx2@1#ktx2",
+      "id": "diag/pattern-ktx2",
+      "variant": "ktx2",
+      "family": "texture",
+      "stage": "ready",
+      "refs": 1,
+      "consumers": {
+        "scene:diagnostic/assets#1": 1
+      },
+      "orphaned": false,
+      "bytesEstimate": 5488,
+      "transfer": {
+        "loaded": 5856,
+        "total": 5856
+      },
+      "tracked": 1,
+      "gpuGeneration": null,
+      "facts": {
+        "container": "KTX2",
+        "transcodedTo": "ASTC 4x4",
+        "mipLevels": 7,
+        "colorSpace": "srgb",
+        "roleColorSpaceMatches": true,
+        "transferBytes": 5856,
+        "gpuBytesEstimate": 5488
+      }
+    },
+    {
+      "key": "diag/external-cube@1#gltf",
+      "id": "diag/external-cube",
+      "variant": "gltf",
+      "family": "model",
+      "stage": "ready",
+      "refs": 1,
+      "consumers": {
+        "scene:diagnostic/assets#1": 1
+      },
+      "orphaned": false,
+      "bytesEstimate": 88221,
+      "transfer": {
+        "loaded": 3353,
+        "total": 3353
+      },
+      "tracked": 3,
+      "gpuGeneration": null,
+      "facts": {
+        "format": "GLTF",
+        "triangles": 12,
+        "vertices": 24,
+        "meshes": 1,
+        "textures": 1,
+        "externalDependencies": [
+          "marker-external.bin",
+          "marker-external-albedo.png"
+        ],
+        "transferBytes": 3353,
+        "dependencyBytes": 1447
+      }
+    },
+    {
+      "key": "diag/marker@1#balanced",
+      "id": "diag/marker",
+      "variant": "balanced",
+      "family": "model",
+      "stage": "ready",
+      "refs": 1,
+      "consumers": {
+        "diagnostic/assets:marker": 1
+      },
+      "orphaned": false,
+      "bytesEstimate": 7104,
+      "transfer": {
+        "loaded": 8340,
+        "total": 8340
+      },
+      "tracked": 2,
+      "gpuGeneration": null,
+      "facts": {
+        "format": "GLB",
+        "triangles": 320,
+        "vertices": 162,
+        "meshes": 1,
+        "textures": 0,
+        "externalDependencies": [],
+        "transferBytes": 8340,
+        "dependencyBytes": 0
+      }
+    }
+  ],
+  "pixels": {
+    "tl": [
+      217,
+      102,
+      60,
+      255
+    ],
+    "tr": [
+      174,
+      218,
+      52,
+      255
+    ],
+    "bl": [
+      43,
+      72,
+      217,
+      255
+    ],
+    "br": [
+      208,
+      208,
+      208,
+      255
+    ]
+  },
+  "backend": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  }
+}

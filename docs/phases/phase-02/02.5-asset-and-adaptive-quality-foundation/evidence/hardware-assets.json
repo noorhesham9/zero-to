@@ -1,0 +1,276 @@
+{
+  "browserVersion": "159.0.8154.58",
+  "steps": [
+    {
+      "name": "initial quality",
+      "effectiveTier": "high",
+      "reasons": [
+        "start: high (moderate default, refined by measurement)"
+      ],
+      "signals": {
+        "saveData": false,
+        "effectiveType": "4g",
+        "reducedMotion": false,
+        "hardwareConcurrency": 12,
+        "deviceMemoryGb": 16,
+        "devicePixelRatio": 1,
+        "coarsePointer": false,
+        "softwareRenderer": false
+      }
+    },
+    {
+      "name": "assets",
+      "ktx2": {
+        "container": "KTX2",
+        "transcodedTo": "BC7 (BPTC)",
+        "mipLevels": 7,
+        "colorSpace": "srgb",
+        "roleColorSpaceMatches": true,
+        "transferBytes": 5856,
+        "gpuBytesEstimate": 5488
+      },
+      "cube": {
+        "format": "GLTF",
+        "triangles": 12,
+        "vertices": 24,
+        "meshes": 1,
+        "textures": 1,
+        "externalDependencies": [
+          "marker-external.bin",
+          "marker-external-albedo.png"
+        ],
+        "transferBytes": 3353,
+        "dependencyBytes": 1447
+      },
+      "scene": {
+        "scene": "diagnostic/assets",
+        "markerVariant": "high",
+        "markerKind": "model",
+        "markerTriangles": 1280,
+        "patternAsset": "diag/pattern-ktx2",
+        "patternFormat": "BC7 (BPTC)",
+        "environment": "applied",
+        "environmentGeneration": 1,
+        "instances": 1,
+        "commits": 1
+      }
+    },
+    {
+      "name": "ktx2 pixels",
+      "tl": [
+        249,
+        117,
+        68,
+        255
+      ],
+      "bl": [
+        26,
+        43,
+        142,
+        255
+      ]
+    },
+    {
+      "name": "hdr environment",
+      "difference": 67.66666666666667
+    },
+    {
+      "name": "tiers",
+      "ultra": {
+        "canvas": {
+          "width": 1265,
+          "height": 720,
+          "cssWidth": 1265,
+          "cssHeight": 720,
+          "dpr": 1
+        },
+        "window": {
+          "valid": true,
+          "samples": 150,
+          "p50": 13.300000004470348,
+          "p90": 13.5,
+          "mean": 13.335333333363137,
+          "at": 5086.80000000447,
+          "synthetic": false
+        }
+      },
+      "high": {
+        "canvas": {
+          "width": 1075,
+          "height": 612,
+          "cssWidth": 1265,
+          "cssHeight": 720,
+          "dpr": 0.85
+        },
+        "window": {
+          "valid": true,
+          "samples": 148,
+          "p50": 13.300000004470348,
+          "p90": 14.399999998509884,
+          "mean": 13.516891891891891,
+          "at": 8634.10000000149,
+          "synthetic": false
+        }
+      },
+      "balanced": {
+        "canvas": {
+          "width": 822,
+          "height": 468,
+          "cssWidth": 1265,
+          "cssHeight": 720,
+          "dpr": 0.65
+        },
+        "window": {
+          "valid": true,
+          "samples": 150,
+          "p50": 13.300000004470348,
+          "p90": 13.600000001490116,
+          "mean": 13.338666666646798,
+          "at": 12181.70000000298,
+          "synthetic": false
+        }
+      },
+      "lite": {
+        "canvas": {
+          "width": 632,
+          "height": 360,
+          "cssWidth": 1265,
+          "cssHeight": 720,
+          "dpr": 0.5
+        },
+        "window": {
+          "valid": true,
+          "samples": 150,
+          "p50": 13.300000004470348,
+          "p90": 13.600000001490116,
+          "mean": 13.333999999960264,
+          "at": 15728.5,
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "name": "gsap across quality change",
+      "pBefore": 0.262807,
+      "pAfter": 0.274052
+    },
+    {
+      "name": "composition alignment",
+      "pose": {
+        "x": 448.62658500000003,
+        "y": 269.18572770628174,
+        "r": 59.985
+      },
+      "centreAlpha": 255,
+      "outsideAlpha": 0
+    },
+    {
+      "name": "decode across quality change",
+      "holdBefore": 0.25812499999999944
+    },
+    {
+      "name": "context loss",
+      "readable": {
+        "emptyArea": {
+          "background": "#08090D",
+          "whiteShare": 0
+        },
+        "headlineFront": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.364
+        },
+        "headlineBehind": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.42
+        },
+        "label": {
+          "background": "#08090D",
+          "foreground": "#C9FF38",
+          "painted": "#C9FF38",
+          "computedRatio": 16.91,
+          "paintedRatio": 16.91,
+          "whiteShare": 0
+        },
+        "playButton": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.044
+        },
+        "reverseButton": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.044
+        },
+        "progressLabel": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.011
+        },
+        "slider": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#99C8FF",
+          "computedRatio": 18.08,
+          "paintedRatio": 11.43,
+          "whiteShare": 0
+        }
+      },
+      "generationBefore": 1,
+      "generationAfter": 2,
+      "identityAfter": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      }
+    },
+    {
+      "name": "repeated quality changes",
+      "before": {
+        "memory": {
+          "geometries": 8,
+          "textures": 2
+        },
+        "programs": 3,
+        "ledger": 7,
+        "entries": 2,
+        "leases": 2
+      },
+      "after": {
+        "memory": {
+          "geometries": 8,
+          "textures": 2
+        },
+        "programs": 3,
+        "ledger": 7,
+        "entries": 2,
+        "leases": 2
+      }
+    }
+  ],
+  "backend": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "dpr": 1
+  }
+}

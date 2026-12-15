@@ -1,0 +1,93 @@
+{
+  "note": "Renderer identity at each step of the integrated recording.",
+  "identities": [
+    {
+      "label": "assets scene ready",
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1,
+      "tier": "balanced",
+      "variant": "balanced"
+    },
+    {
+      "label": "tier ultra",
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1,
+      "tier": "ultra",
+      "variant": "ultra"
+    },
+    {
+      "label": "tier high",
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1,
+      "tier": "high",
+      "variant": "high"
+    },
+    {
+      "label": "tier balanced",
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1,
+      "tier": "balanced",
+      "variant": "balanced"
+    },
+    {
+      "label": "tier lite",
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1,
+      "tier": "lite",
+      "variant": "lite-poster"
+    },
+    {
+      "label": "tier high",
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1,
+      "tier": "high",
+      "variant": "high"
+    },
+    {
+      "label": "composition after motion",
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1,
+      "tier": "high",
+      "variant": "high"
+    },
+    {
+      "label": "after decode hold",
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1,
+      "tier": "ultra",
+      "variant": "ultra"
+    },
+    {
+      "label": "idle",
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1,
+      "tier": "ultra",
+      "variant": "ultra"
+    }
+  ],
+  "assets": {
+    "requests": 25,
+    "deduplicated": 3,
+    "cacheHits": 13,
+    "cancelledQueued": 0,
+    "cancelledTransfers": 0,
+    "orphaned": 0,
+    "reattached": 0,
+    "lateResultsDisposed": 0,
+    "evictions": 0,
+    "failures": 0,
+    "fallbacksUsed": 0,
+    "rebuilds": 0,
+    "entriesCreated": 9,
+    "entriesDisposed": 1
+  }
+}

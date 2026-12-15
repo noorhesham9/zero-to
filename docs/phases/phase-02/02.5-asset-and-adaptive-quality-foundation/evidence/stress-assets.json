@@ -1,0 +1,127 @@
+{
+  "results": {
+    "sceneReplacements": 30,
+    "qualityChanges": 40,
+    "acquireRelease": 50,
+    "sharedCancellation": {
+      "cycles": 20,
+      "cancelledTransfers": 20,
+      "cancelledQueued": 0
+    },
+    "cancelledVariantPreparations": {
+      "superseded": 20,
+      "swaps": 0,
+      "maxCoexisting": 2
+    },
+    "evictionReload": {
+      "cycles": 20,
+      "requests": 20
+    }
+  },
+  "before": {
+    "label": "warmed reference (assets scene, Balanced)",
+    "identity": {
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1
+    },
+    "rendererMemory": {
+      "geometries": 10,
+      "textures": 3
+    },
+    "programs": 6,
+    "programKeys": [
+      "external-albedo#1",
+      "SphericalGaussianBlur#1",
+      "external-albedo#1",
+      "EquirectangularToCubeUV#1",
+      "#1",
+      "marker#1"
+    ],
+    "ledgerLive": 14,
+    "repeatedDisposals": 0,
+    "cacheEntries": 3,
+    "leases": 3,
+    "modelInstancesLive": 2,
+    "queue": {
+      "running": 0,
+      "waiting": 0
+    },
+    "gpuServices": [
+      "ktx2",
+      "pmrem"
+    ],
+    "qualityListeners": 5,
+    "activeTimelines": 0,
+    "scrollTriggers": 0,
+    "counters": {
+      "requests": 17,
+      "deduplicated": 0,
+      "cacheHits": 9,
+      "cancelledQueued": 0,
+      "cancelledTransfers": 0,
+      "orphaned": 0,
+      "reattached": 0,
+      "lateResultsDisposed": 0,
+      "evictions": 4,
+      "failures": 0,
+      "fallbacksUsed": 0,
+      "rebuilds": 0,
+      "entriesCreated": 8,
+      "entriesDisposed": 5
+    }
+  },
+  "after": {
+    "label": "after stress (assets scene, Balanced)",
+    "identity": {
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1
+    },
+    "rendererMemory": {
+      "geometries": 10,
+      "textures": 3
+    },
+    "programs": 6,
+    "programKeys": [
+      "external-albedo#1",
+      "SphericalGaussianBlur#1",
+      "external-albedo#1",
+      "EquirectangularToCubeUV#1",
+      "#1",
+      "marker#1"
+    ],
+    "ledgerLive": 14,
+    "repeatedDisposals": 0,
+    "cacheEntries": 3,
+    "leases": 3,
+    "modelInstancesLive": 2,
+    "queue": {
+      "running": 0,
+      "waiting": 0
+    },
+    "gpuServices": [
+      "ktx2",
+      "pmrem"
+    ],
+    "qualityListeners": 5,
+    "activeTimelines": 0,
+    "scrollTriggers": 0,
+    "counters": {
+      "requests": 295,
+      "deduplicated": 20,
+      "cacheHits": 190,
+      "cancelledQueued": 0,
+      "cancelledTransfers": 40,
+      "orphaned": 0,
+      "reattached": 0,
+      "lateResultsDisposed": 0,
+      "evictions": 31,
+      "failures": 0,
+      "fallbacksUsed": 0,
+      "rebuilds": 0,
+      "entriesCreated": 85,
+      "entriesDisposed": 42
+    }
+  }
+}
