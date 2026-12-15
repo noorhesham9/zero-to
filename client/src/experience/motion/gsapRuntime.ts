@@ -3,7 +3,7 @@
 // public routes. GSAP 3.15.1 (Standard License, accepted by the owner), official APIs only.
 
 import { gsap } from "gsap";
-import { getRenderBridge } from "../rendering/renderBridge";
+import { getRenderBridge, setMotionClock } from "../rendering/renderBridge";
 import { MotionScheduler, type MotionTicker } from "./scheduler";
 
 // GSAP calls ticker listeners as (time in s, deltaTime in ms, frame); its own root-timeline update
@@ -12,6 +12,9 @@ const gsapTicker: MotionTicker = {
   add: (callback) => gsap.ticker.add(callback),
   remove: (callback) => gsap.ticker.remove(callback),
 };
+
+// Phase 02.6: the renderer reads GSAP's tick counter to recognise sustained 3D animation.
+setMotionClock(() => gsap.ticker.frame);
 
 /** The application's motion scheduler: GSAP's ticker + the shared renderer's bridge. */
 export const motionScheduler = new MotionScheduler(gsapTicker, getRenderBridge);

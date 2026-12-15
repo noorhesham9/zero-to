@@ -14,6 +14,7 @@ import { installMotionGlobal } from "../motion-lab/motionDiagnostics";
 import { CompositionLab } from "../motion-lab/labs/CompositionLab";
 import { HoldCard } from "../motion-lab/labs/HoldLab";
 import { ScrollLab } from "../motion-lab/labs/ScrollLab";
+import { TransitionLab } from "../motion-lab/labs/TransitionLab";
 import { ASSET_LABS } from "./assetLabScenes";
 import { installAssetGlobals } from "./assetDiagnostics";
 import { QualityPanel } from "./QualityPanel";
@@ -28,6 +29,7 @@ registerDiagnosticScenes();
 installMotionGlobal();
 installAssetGlobals();
 
+const TRANSITIONS = new URLSearchParams(window.location.search).get("transition") === "1";
 const reducedMotionQuery = () => window.matchMedia("(prefers-reduced-motion: reduce)");
 const subscribeReduced = (listener: () => void) => {
   const query = reducedMotionQuery();
@@ -177,6 +179,8 @@ export function AssetLabPage() {
         </p>
       </header>
       <QualityPanel />
+      {/* Phase 02.6 (Gate C): ?transition=1 runs the technical transition driver between asset labs. */}
+      {TRANSITIONS ? <TransitionLab reducedMotion={reducedMotion} /> : null}
       {lab === "integrated" ? (
         <>
           <CompositionLab reducedMotion={reducedMotion} sceneId={DIAGNOSTIC_SCENES.assetComposition} composition={quality.profile.composition} />

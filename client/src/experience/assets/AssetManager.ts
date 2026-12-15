@@ -90,7 +90,25 @@ export interface AcquireOptions {
   priority?: AssetPriority;
   /** Try the definition's fallback chain when every attempt fails (default true). */
   useFallback?: boolean;
+  /** Overrides the manager's waiting limits for this lease. */
+  timeout?: Partial<AssetTimeouts>;
 }
+
+/**
+ * Waiting limits of ONE lease (Phase 02.6): a consumer never waits forever for a request that does not
+ * settle. When a limit passes, only this lease gives up; the shared loading work continues while any
+ * other consumer holds it and is cancelled, like after any release, when the last one leaves.
+ * Not counted: time while no renderer is available, while the queue is paused (context loss) and while
+ * the page is suspended. Waiting in the queue and downloading the loader code (which reports no
+ * progress) count only towards `totalMs`.
+ */
+export interface AssetTimeouts {
+  /** Without any progress (bytes received or stage reached). */
+  stallMs: number;
+  /** Altogether, for one asset of the fallback chain. */
+  totalMs: number;
+}
+export const DEFAULT_ASSET_TIMEOUTS: Readonly<AssetTimeouts> = Object.freeze({ stallMs: 20_000, totalMs: 90_000 });
 
 export interface AssetHandleProgress {
   stage: AssetStage;
@@ -123,6 +141,7 @@ export interface AssetManagerOptions {
   resolveUrl?: (url: string, base?: string) => string;
   retries?: number;
   retryDelayMs?: number;
+  timeouts?: Partial<AssetTimeouts>;
 }
 
 interface Entry {
@@ -130,6 +149,12 @@ interface Entry {
   definition: AssetDefinition;
   variant: AssetVariant;
   stage: AssetStage;
+  /** Increases whenever the load visibly advances (bytes, stage, renderer available). */
+  activity: number;
+  /** Loader steps waiting for a renderer: not a stalled request. */
+  gpuWaits: number;
+  /** The family loader is there: from now on a load without progress is a stalled load. */
+  loaderReady: boolean;
   refs: number;
   consumers: Map<string, number>;
   promise: Promise<unknown>;
@@ -147,6 +172,8 @@ interface Entry {
   lastUsed: number;
   rebuilding: Promise<unknown> | null;
   disposed: boolean;
+  /** Everything tracked was released; later resources are disposed at once. */
+  closed: boolean;
   controller: AbortController | null;
 }
 
@@ -163,6 +190,9 @@ function toLoadError(error: unknown, assetId: AssetId, url: string): AssetLoadEr
   return new AssetLoadError("decode", `Could not decode ${assetId}: ${error instanceof Error ? error.message : String(error)}`, { assetId, url });
 }
 
+/** Tracked kinds that three.js mirrors on the GPU with a per-context "dispose" listener. */
+const GPU_KINDS: ReadonlySet<ResourceKind> = new Set<ResourceKind>(["geometry", "material", "texture", "render-target"]);
+
 export class AssetManager {
   readonly registry: AssetRegistry;
   readonly queue: AssetQueue;
@@ -175,6 +205,7 @@ export class AssetManager {
   private readonly resolveUrl: (url: string, base?: string) => string;
   private readonly retries: number;
   private readonly retryDelayMs: number;
+  private timeouts: AssetTimeouts;
   private clock = 0;
   budget: { maxEntries: number; maxBytes: number };
 
@@ -191,6 +222,7 @@ export class AssetManager {
     cacheHits: 0,
     cancelledQueued: 0,
     cancelledTransfers: 0,
+    timeouts: 0,
     orphaned: 0,
     reattached: 0,
     lateResultsDisposed: 0,
@@ -211,6 +243,12 @@ export class AssetManager {
     this.resolveUrl = options.resolveUrl ?? defaultResolveUrl;
     this.retries = options.retries ?? 2;
     this.retryDelayMs = options.retryDelayMs ?? 250;
+    this.timeouts = { ...DEFAULT_ASSET_TIMEOUTS, ...options.timeouts };
+  }
+
+  /** Changes the waiting limits of leases acquired from now on. */
+  setTimeouts(timeouts: Partial<AssetTimeouts>) {
+    this.timeouts = { ...this.timeouts, ...timeouts };
   }
 
   // ---- acquisition ----------------------------------------------------------------------------
@@ -221,6 +259,9 @@ export class AssetManager {
     const tier = options.tier ?? "high";
     let entry: Entry | null = null;
     let released = false;
+    /** The lease on `entry` was already given back (final timeout). */
+    let detached = false;
+    const limits: AssetTimeouts = { ...this.timeouts, ...options.timeout };
     let chainIndex = 0;
     let fromCache = false;
     const required = this.registry.resolve(id).required;
@@ -235,18 +276,28 @@ export class AssetManager {
     const ready = (async () => {
       for (;;) {
         const current = entry!;
+        const deadline = this.deadline(current, limits, () => released);
         try {
-          const value = await this.whenUsable(current);
+          const value = await Promise.race([this.whenUsable(current), deadline.expired]);
           if (released) throw new AssetLoadError("cancelled", `Lease on ${id} was released`, { assetId: id });
           return value as T;
         } catch (error) {
           const loadError = toLoadError(error, current.definition.id, current.variant.url);
-          if (released || loadError.code === "cancelled" || chainIndex + 1 >= chain.length) throw loadError;
+          if (released || loadError.code === "cancelled" || chainIndex + 1 >= chain.length) {
+            if (loadError.code === "timeout" && !released) {
+              // Nothing is waited for any more: let a stalled transfer stop now, not at release().
+              detached = true;
+              this.detach(current, options.consumer);
+            }
+            throw loadError;
+          }
           // Fall back: drop the failed lease, take the next asset in the chain.
           this.detach(current, options.consumer);
           chainIndex += 1;
           this.counters.fallbacksUsed += 1;
           attach(chain[chainIndex]);
+        } finally {
+          deadline.stop();
         }
       }
     })();
@@ -264,14 +315,49 @@ export class AssetManager {
       facts: () => ({ ...(entry?.result?.facts ?? {}) }),
       progress: () => {
         const current = entry!;
-        return { stage: current.stage, transfer: this.transferOf(current), fromCache, required };
+        return { stage: detached ? "failed" : current.stage, transfer: this.transferOf(current), fromCache, required };
       },
       release: () => {
         if (released) return;
         released = true;
-        if (entry) this.detach(entry, options.consumer);
+        if (entry && !detached) this.detach(entry, options.consumer);
       },
     };
+  }
+
+  /** Rejects when the lease has waited longer than its limits allow (see AssetTimeouts). */
+  private deadline(entry: Entry, limits: AssetTimeouts, isReleased: () => boolean) {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const stop = () => clearInterval(timer);
+    const expired = new Promise<never>((_, reject) => {
+      if (entry.stage === "ready") return;
+      const step = Math.min(1000, Math.max(20, limits.stallMs / 10));
+      let last = performance.now();
+      let seen = entry.activity;
+      let idle = 0;
+      let total = 0;
+      timer = setInterval(() => {
+        const now = performance.now();
+        // A late tick (system sleep, throttled tab) counts as two steps at most.
+        const elapsed = Math.min(now - last, 2 * step);
+        last = now;
+        if (isReleased()) return stop();
+        if (entry.gpuWaits > 0 || this.queue.isPaused) {
+          idle = 0;
+          return;
+        }
+        total += elapsed;
+        idle = entry.stage === "queued" || !entry.loaderReady || entry.activity !== seen ? 0 : idle + elapsed;
+        seen = entry.activity;
+        if (idle < limits.stallMs && total < limits.totalMs) return;
+        stop();
+        this.counters.timeouts += 1;
+        const reason = idle >= limits.stallMs ? `made no progress for ${Math.round(limits.stallMs)} ms` : `was not ready after ${Math.round(limits.totalMs)} ms`;
+        reject(new AssetLoadError("timeout", `${entry.definition.id} ${reason}`, { assetId: entry.definition.id, url: entry.variant.url, retryable: true }));
+      }, step);
+    });
+    expired.catch(noop);
+    return { expired, stop };
   }
 
   /** Scene-facing access: every lease is released when the scene's ResourceScope is disposed. */
@@ -279,13 +365,13 @@ export class AssetManager {
     return {
       tier,
       acquire: <T,>(id: AssetId, options?: Partial<AcquireOptions>) => {
-        const handle = this.acquire<T>(id, { consumer: options?.consumer ?? scope.label, tier: options?.tier ?? tier(), priority: options?.priority, useFallback: options?.useFallback });
+        const handle = this.acquire<T>(id, { consumer: options?.consumer ?? scope.label, tier: options?.tier ?? tier(), priority: options?.priority, useFallback: options?.useFallback, timeout: options?.timeout });
         scope.onDispose(() => handle.release(), "asset-lease");
         return handle;
       },
       load: async <T,>(id: AssetId, options?: Partial<AcquireOptions>) => {
         if (signal.aborted) throw new AssetLoadError("cancelled", `Scene request for ${id} was cancelled`, { assetId: id });
-        const handle = this.acquire<T>(id, { consumer: options?.consumer ?? scope.label, tier: options?.tier ?? tier(), priority: options?.priority, useFallback: options?.useFallback });
+        const handle = this.acquire<T>(id, { consumer: options?.consumer ?? scope.label, tier: options?.tier ?? tier(), priority: options?.priority, useFallback: options?.useFallback, timeout: options?.timeout });
         scope.onDispose(() => handle.release(), "asset-lease");
         return handle.ready;
       },
@@ -341,7 +427,7 @@ export class AssetManager {
       case "fetching":
         if (entry.abortable) {
           entry.cancelled = true;
-          this.entries.delete(entry.key);
+          this.forget(entry);
           if (entry.stage === "queued") this.counters.cancelledQueued += 1;
           else this.counters.cancelledTransfers += 1;
           entry.ticket?.cancel();
@@ -363,8 +449,13 @@ export class AssetManager {
         else this.enforceBudget();
         return;
       default:
-        this.entries.delete(entry.key);
+        this.forget(entry);
     }
+  }
+
+  /** Removes the entry from the cache index, but never a newer entry that has taken its key meanwhile. */
+  private forget(entry: Entry) {
+    if (this.entries.get(entry.key) === entry) this.entries.delete(entry.key);
   }
 
   private createEntry(key: string, definition: AssetDefinition, variant: AssetVariant, priority: AssetPriority): Entry {
@@ -380,6 +471,9 @@ export class AssetManager {
       definition,
       variant,
       stage: "queued",
+      activity: 0,
+      gpuWaits: 0,
+      loaderReady: false,
       refs: 0,
       consumers: new Map(),
       promise,
@@ -397,6 +491,7 @@ export class AssetManager {
       lastUsed: this.clock,
       rebuilding: null,
       disposed: false,
+      closed: false,
       controller: null,
     };
     this.entries.set(key, entry);
@@ -415,6 +510,7 @@ export class AssetManager {
     const url = this.resolveUrl(entry.variant.url);
     try {
       const loader = await this.loaderFor(entry.definition.family);
+      entry.loaderReady = true;
       const context = this.context(entry, url, entry.controller.signal);
       context.throwIfCancelled();
       const result = await loader(context);
@@ -438,14 +534,14 @@ export class AssetManager {
       this.releaseTracked(entry);
       if (entry.cancelled || loadError.code === "cancelled" || (entry.orphaned && entry.refs === 0)) {
         entry.stage = "cancelled";
-        this.entries.delete(entry.key);
+        this.forget(entry);
         entry.reject(loadError.code === "cancelled" ? loadError : new AssetLoadError("cancelled", loadError.message, loadError.detail));
       } else {
         this.counters.failures += 1;
         entry.stage = "failed";
         entry.error = loadError;
         // Failures are not cached: the next acquire tries again.
-        this.entries.delete(entry.key);
+        this.forget(entry);
         entry.reject(loadError);
       }
       this.notify();
@@ -497,6 +593,7 @@ export class AssetManager {
       fetch: async (target) => {
         throwIfCancelled();
         entry.stage = "fetching";
+        entry.activity += 1;
         entry.abortable = true;
         this.notify();
         const result = await fetchBytes(target, {
@@ -506,6 +603,7 @@ export class AssetManager {
           retryDelayMs: this.retryDelayMs,
           onProgress: (progress) => {
             entry.transfers.set(target, progress);
+            entry.activity += 1;
             this.notify();
           },
         });
@@ -514,10 +612,16 @@ export class AssetManager {
       },
       stage: (stage) => {
         entry.stage = stage;
+        entry.activity += 1;
         entry.abortable = false;
         this.notify();
       },
       track: (resource, kind) => {
+        if (entry.closed) {
+          // A parallel part finished after the load had ended: nobody will own this resource.
+          resource.dispose();
+          return resource;
+        }
         entry.tracked.push({ resource, kind, released: false });
         this.ledger.recordCreated(kind);
         return resource;
@@ -528,7 +632,18 @@ export class AssetManager {
         this.releaseItem(item);
         entry.tracked.splice(entry.tracked.indexOf(item), 1);
       },
-      gpu: this.gpuAccess,
+      gpu: {
+        ...this.gpuAccess,
+        whenAvailable: async (waitSignal) => {
+          entry.gpuWaits += 1;
+          try {
+            return await this.gpuAccess.whenAvailable(waitSignal);
+          } finally {
+            entry.gpuWaits -= 1;
+            entry.activity += 1;
+          }
+        },
+      },
     };
   }
 
@@ -559,6 +674,7 @@ export class AssetManager {
   }
 
   private releaseTracked(entry: Entry) {
+    entry.closed = true;
     for (let index = entry.tracked.length - 1; index >= 0; index -= 1) this.releaseItem(entry.tracked[index]);
     entry.tracked = [];
   }
@@ -575,7 +691,7 @@ export class AssetManager {
     } catch {
       this.ledger.disposalErrors += 1;
     }
-    if (this.entries.get(entry.key) === entry) this.entries.delete(entry.key);
+    this.forget(entry);
     this.counters.entriesDisposed += 1;
     this.notify();
   }
@@ -675,7 +791,30 @@ export class AssetManager {
   contextLost() {
     this.contextLive = false;
     this.queue.pause();
+    this.releaseGpuSide();
     this.notify();
+  }
+
+  /**
+   * Phase 02.6 (Gate D). Cached assets outlive a context loss with their CPU data. three.js attaches
+   * one "dispose" listener per context to each geometry, texture and material it has uploaded; the
+   * listeners of the dead context would stay and, at the next real disposal, delete that context's
+   * buffers on the restored one (INVALID_OPERATION: object does not belong to this context) and keep
+   * its bookkeeping alive. Dispatching dispose() NOW, while the context is lost, detaches them (GL
+   * deletes are no-ops on a lost context). Ownership and CPU data are untouched: three.js uploads the
+   * asset again on its next use, and the ledger still counts exactly one disposal per resource.
+   */
+  private releaseGpuSide() {
+    for (const entry of this.entries.values()) {
+      for (const item of entry.tracked) {
+        if (item.released || !GPU_KINDS.has(item.kind)) continue;
+        try {
+          item.resource.dispose();
+        } catch {
+          this.ledger.disposalErrors += 1;
+        }
+      }
+    }
   }
 
   /** Context restored: GPU-only results become stale (rebuilt on next use). */

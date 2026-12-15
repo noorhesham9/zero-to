@@ -186,8 +186,12 @@ export class MotionScope {
     const label = options.label ?? progress.label;
     let started = false;
     let handle: MotionHandle | null = null;
-    const timeline = this.add(() =>
-      gsap.timeline({
+    // Created outside every gsap.context: a context keeps a reference to each animation ever made in it,
+    // also finished ones, so a long-lived scope (a transition driver) would grow without end. Nothing is
+    // lost: this timeline only animates `proxy`, and the scope stops it through its handle.
+    let timeline!: gsap.core.Timeline;
+    this.context.ignore(() => {
+      timeline = gsap.timeline({
         paused: true,
         onStart: this.guard(() => {
           if (!started) this.events.emit("motion-started", this.owner, label);
@@ -202,10 +206,9 @@ export class MotionScope {
           handle?.settle("completed", !options.retain);
         }),
         onReverseComplete: this.guard(() => handle?.settle("reversed", !options.retain)),
-      }),
-    ) as gsap.core.Timeline | undefined;
-    if (!timeline) return null;
-    timeline.fromTo(proxy, { value: proxy.value }, { value: options.to ?? 1, duration: options.duration, ease: options.ease ?? "none" });
+      });
+      timeline.fromTo(proxy, { value: proxy.value }, { value: options.to ?? 1, duration: options.duration, ease: options.ease ?? "none" });
+    });
     liveTimelines += 1;
     handle = new MotionHandle(timeline, (finished) => {
       if (!this.handles.delete(finished)) return;

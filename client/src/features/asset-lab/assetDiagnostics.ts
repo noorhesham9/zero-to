@@ -27,7 +27,7 @@ export function installAssetGlobals() {
     snapshot: () => ({ ...assetManager.snapshot(), ledger: resourceLedger.snapshot() }),
     registry: () => assetRegistry.list().map((definition) => ({ id: definition.id, family: definition.family, origin: definition.origin, variants: definition.variants.map((variant) => variant.id) })),
     acquire: (id: string, options: Partial<AcquireOptions> = {}) => {
-      const handle = assetManager.acquire(id, { consumer: options.consumer ?? "lab:api", tier: options.tier ?? qualityController.getSnapshot().profile.assetTier, priority: options.priority, useFallback: options.useFallback });
+      const handle = assetManager.acquire(id, { consumer: options.consumer ?? "lab:api", tier: options.tier ?? qualityController.getSnapshot().profile.assetTier, priority: options.priority, useFallback: options.useFallback, timeout: options.timeout });
       const key = nextHandle++;
       handles.set(key, handle);
       return key;
@@ -63,6 +63,7 @@ export function installAssetGlobals() {
       return group.snapshot();
     },
     evictUnused: (id?: string) => assetManager.evictUnused(id),
+    setTimeouts: (timeouts: { stallMs?: number; totalMs?: number }) => assetManager.setTimeouts(timeouts),
     setBudget: (budget: { maxEntries?: number; maxBytes?: number }) => assetManager.setBudget(budget),
     scene: () => assetSceneInfo.get(),
     slots: () => Object.fromEntries([...labVariantSlots].map(([id, slot]) => [id, { ...slot.stats, leaseCount: slot.leaseCount() }])),
@@ -70,7 +71,7 @@ export function installAssetGlobals() {
     setGpuLoad: (iterations: number) => labGpuLoad.set(iterations),
   };
   target[QUALITY_GLOBAL] = {
-    snapshot: () => ({ ...qualityController.getSnapshot(), listeners: qualityController.listenerCount, preferenceState: getPreferenceState(), signals: { ...qualitySignals }, sampler: { ...frameSampler.stats, lastWindow: frameSampler.lastWindow } }),
+    snapshot: () => ({ ...qualityController.getSnapshot(), listeners: qualityController.listenerCount, preferenceState: getPreferenceState(), signals: { ...qualitySignals }, sampler: { ...frameSampler.stats, lastWindow: frameSampler.lastWindow, cadenceMs: frameSampler.cadenceMs } }),
     setPreference: (value: string) => {
       if (!isQualityPreference(value)) throw new TypeError(`invalid preference ${value}`);
       setQualityPreference(value);

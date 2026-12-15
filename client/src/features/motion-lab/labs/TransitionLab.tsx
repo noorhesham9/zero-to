@@ -27,7 +27,7 @@ export function TransitionLab({ reducedMotion }: { reducedMotion: boolean }) {
       installedOn = bridge?.director ?? null;
       bridge?.director.setTransitionDriver(driver);
     });
-    const unregister = registerLabApi("transition", { value: () => progress.value, veilOpacity: () => veil.current?.style.opacity ?? "" });
+    const unregister = registerLabApi("transition", { value: () => progress.value, onProgress: (listener: () => void) => progress.subscribe(listener), veilOpacity: () => veil.current?.style.opacity ?? "" });
     return () => {
       unregister();
       offBridge();

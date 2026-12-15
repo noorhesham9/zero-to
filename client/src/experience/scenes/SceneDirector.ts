@@ -136,13 +136,22 @@ export interface SceneDirectorOptions {
   assets?: AssetManager;
   /** Phase 02.5: current effective quality tier. */
   qualityTier?: () => QualityTier;
+  /**
+   * Upper limit for loading and preparing one scene, whatever it waits for (module, assets, GPU). Above
+   * the asset limits, so a stalled asset normally reports itself first (AssetManager AssetTimeouts).
+   */
+  prepareTimeoutMs?: number;
 }
+
+export const DEFAULT_PREPARE_TIMEOUT_MS = 120_000;
 
 interface PendingRequest {
   id: SceneId;
   token: number;
   controller: AbortController;
   scope: ResourceScope;
+  /** Limits loading and preparation; cleared once the scene is prepared or the request ends. */
+  timer?: ReturnType<typeof setTimeout>;
 }
 
 interface ActiveEntry extends ActiveScene {
@@ -173,6 +182,7 @@ export class SceneDirector {
   private readonly onEvent?: (event: DirectorEvent) => void;
   private readonly assets?: AssetManager;
   private readonly qualityTier: () => QualityTier;
+  private readonly prepareTimeoutMs: number;
 
   constructor(options: SceneDirectorOptions) {
     this.registry = options.registry;
@@ -181,6 +191,7 @@ export class SceneDirector {
     this.shared = options.shared ?? sharedResources;
     this.assets = options.assets;
     this.qualityTier = options.qualityTier ?? (() => "high");
+    this.prepareTimeoutMs = options.prepareTimeoutMs ?? DEFAULT_PREPARE_TIMEOUT_MS;
     this.onEvent = options.onEvent;
     this.snapshot = this.buildSnapshot();
   }
@@ -329,7 +340,18 @@ export class SceneDirector {
     this.failedId = null;
     this.error = null;
     this.setStatus("loading");
+    pending.timer = setTimeout(() => this.expire(pending), this.prepareTimeoutMs);
     void this.run(definition, pending);
+  }
+
+  /** Preparation took too long: end the request like a failure. Its late result is discarded by run(). */
+  private expire(pending: PendingRequest) {
+    if (!this.isCurrent(pending)) return;
+    pending.controller.abort();
+    pending.scope.dispose();
+    this.pending = null;
+    this.retireActive("failed");
+    this.fail(pending.id, pending.token, new Error(`Scene was not prepared within ${this.prepareTimeoutMs} ms`));
   }
 
   private isCurrent(pending: PendingRequest) {
@@ -360,6 +382,7 @@ export class SceneDirector {
         assets: this.assets?.forScope(pending.scope, pending.controller.signal, this.qualityTier),
         qualityTier: this.qualityTier(),
       });
+      clearTimeout(pending.timer);
       this.log("prepare-end", id, undefined, token);
       if (!this.isCurrent(pending)) {
         this.discard(pending, prepared, "prepared after cancellation");
@@ -403,6 +426,7 @@ export class SceneDirector {
       this.commit(pending, prepared);
       this.startInPhase(fromId, id, token);
     } catch (error) {
+      clearTimeout(pending.timer);
       if (!this.isCurrent(pending)) {
         // A cancelled request may reject (for example with an AbortError). That is expected.
         this.discard(pending, prepared, `settled after cancellation: ${errorMessage(error)}`);
@@ -471,6 +495,7 @@ export class SceneDirector {
     const pending = this.pending;
     if (!pending) return;
     this.pending = null;
+    clearTimeout(pending.timer);
     this.log("cancel", pending.id, reason, pending.token);
     pending.controller.abort(reason);
     if (this.transition?.token === pending.token) this.transition = null;

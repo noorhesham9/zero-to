@@ -14,26 +14,24 @@ import { VariantSlot } from "../../assets/VariantSlot";
 import { assetManager } from "../../assets/assetRuntime";
 import type { LoadedModel, LoadedPoster, LoadedTexture } from "../../assets/values";
 import { qualityController } from "../../quality/qualityRuntime";
+import { bindSlotToQuality } from "../../quality/bindSlotToQuality";
 import { DIAG_ASSETS } from "../diagnosticAssets";
 import { COMPOSITION_CAMERA, compositionPoseStore } from "../motionChannels";
-import { assetSceneInfo, labVariantSlots } from "../assetLabState";
-import { MarkerVariant, OptionalEnvironment } from "./assetSceneParts";
+import { registerLabSlot, sceneInfoPublisher } from "../assetLabState";
+import { GpuLoad, MarkerVariant, OptionalEnvironment } from "./assetSceneParts";
 
 export const diagnosticAssetCompositionScene: SceneModule = {
-  async prepare({ id, assets, resources, qualityTier }) {
+  async prepare({ id, assets, resources }) {
     if (!assets) throw new Error("Asset Manager unavailable");
-    const assetTier = () => qualityController.getSnapshot().profile.assetTier;
     const slot = new VariantSlot<LoadedModel | LoadedPoster>(assetManager, DIAG_ASSETS.marker, { consumer: `${id}:marker`, priority: 1 });
     resources.onDispose(() => slot.dispose(), "subscription");
-    labVariantSlots.set(id, slot);
-    resources.onDispose(() => labVariantSlots.delete(id), "subscription");
+    resources.onDispose(registerLabSlot(id, slot), "subscription");
     const patternHandle = assets.acquire<LoadedTexture>(DIAG_ASSETS.patternKtx2);
-    const [pattern] = await Promise.all([patternHandle.ready, slot.setTier(qualityTier ?? assetTier())]);
+    const [pattern] = await Promise.all([patternHandle.ready, bindSlotToQuality(slot, resources, qualityController)]);
     if (!slot.value) throw new Error(`Marker unavailable: ${slot.stats.lastError ?? "unknown"}`);
-    resources.onDispose(qualityController.subscribe(() => void slot.setTier(assetTier())), "subscription");
     const holder = new Group();
     holder.scale.setScalar(0.001);
-    assetSceneInfo.set({
+    const info = sceneInfoPublisher({
       scene: id,
       markerVariant: null,
       markerKind: null,
@@ -62,6 +60,8 @@ export const diagnosticAssetCompositionScene: SceneModule = {
           <ambientLight intensity={0.8} />
           <directionalLight position={[-3, 4, 6]} intensity={2.2} />
           <OptionalEnvironment />
+          {/* Phase 02.6: optional real GPU load under demand-rendered motion (Gate B); off by default. */}
+          <GpuLoad />
           <primitive object={holder} dispose={null}>
             <MarkerVariant slot={slot} map={pattern.texture} metalness={0.35} roughness={0.4} />
           </primitive>
@@ -72,9 +72,8 @@ export const diagnosticAssetCompositionScene: SceneModule = {
       camera: { fov: COMPOSITION_CAMERA.fov, position: [0, 0, COMPOSITION_CAMERA.distance], target: [0, 0, 0] },
       frameMode: "demand",
       View,
-      exit: () => {
-        if (assetSceneInfo.get()?.scene === id) assetSceneInfo.set(null);
-      },
+      enter: info.enter,
+      exit: info.exit,
     };
   },
 };

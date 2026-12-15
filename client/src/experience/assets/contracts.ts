@@ -153,6 +153,7 @@ export type AssetErrorCode =
   | "unknown-asset"
   | "http"
   | "network"
+  | "timeout"
   | "dependency-missing"
   | "decode"
   | "unsupported"

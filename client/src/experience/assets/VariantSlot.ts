@@ -80,6 +80,12 @@ export class VariantSlot<T> {
     }
   }
 
+  /** Resolves when no request is pending any more, however often it was superseded meanwhile. */
+  async settled(): Promise<SlotValue<T> | null> {
+    while (this.pending && !this.disposed) await this.settle(this.pending.handle);
+    return this.value;
+  }
+
   /** The view now renders `variantId`: release every retired lease. */
   commit() {
     for (const handle of this.retired.splice(0)) handle.release();

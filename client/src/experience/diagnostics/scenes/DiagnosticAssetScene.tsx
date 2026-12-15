@@ -13,27 +13,25 @@ import { VariantSlot } from "../../assets/VariantSlot";
 import { assetManager } from "../../assets/assetRuntime";
 import type { LoadedModel, LoadedPoster, LoadedTexture } from "../../assets/values";
 import { qualityController } from "../../quality/qualityRuntime";
+import { bindSlotToQuality } from "../../quality/bindSlotToQuality";
 import { DIAG_ASSETS } from "../diagnosticAssets";
-import { assetSceneInfo, labVariantSlots } from "../assetLabState";
+import { registerLabSlot, sceneInfoPublisher } from "../assetLabState";
 import { GpuLoad, MarkerVariant, OptionalEnvironment } from "./assetSceneParts";
 
 export const diagnosticAssetScene: SceneModule = {
-  async prepare({ id, assets, resources, qualityTier }) {
+  async prepare({ id, assets, resources }) {
     if (!assets) throw new Error("Asset Manager unavailable");
-    const assetTier = () => qualityController.getSnapshot().profile.assetTier;
     const slot = new VariantSlot<LoadedModel | LoadedPoster>(assetManager, DIAG_ASSETS.marker, { consumer: `${id}:marker`, priority: 1 });
     resources.onDispose(() => slot.dispose(), "subscription");
-    labVariantSlots.set(id, slot);
-    resources.onDispose(() => labVariantSlots.delete(id), "subscription");
+    resources.onDispose(registerLabSlot(id, slot), "subscription");
     const patternHandle = assets.acquire<LoadedTexture>(DIAG_ASSETS.patternKtx2);
+    // The binding also follows quality changes made while this scene is still preparing (Gate C).
     const [cube, pattern] = await Promise.all([
       assets.load<LoadedModel | LoadedPoster>(DIAG_ASSETS.externalCube),
       patternHandle.ready,
-      slot.setTier(qualityTier ?? assetTier()),
+      bindSlotToQuality(slot, resources, qualityController),
     ]);
     if (!slot.value) throw new Error(`Marker unavailable: ${slot.stats.lastError ?? "unknown"}`);
-    // Quality changes swap the marker variant atomically while the scene stays active.
-    resources.onDispose(qualityController.subscribe(() => void slot.setTier(assetTier())), "subscription");
 
     const cubeInstance = cube.kind === "model" ? cube.instantiate() : null;
     if (cubeInstance) resources.onDispose(() => cubeInstance.dispose(), "object");
@@ -49,7 +47,7 @@ export const diagnosticAssetScene: SceneModule = {
     const markerGroup = new Group();
     const cubeGroup = new Group();
     if (cubeInstance) cubeGroup.add(cubeInstance.object);
-    assetSceneInfo.set({
+    const info = sceneInfoPublisher({
       scene: id,
       markerVariant: null,
       markerKind: null,
@@ -87,9 +85,8 @@ export const diagnosticAssetScene: SceneModule = {
         cubeGroup.rotation.x += delta * 0.35;
         cubeGroup.rotation.y += delta * 0.5;
       },
-      exit: () => {
-        if (assetSceneInfo.get()?.scene === id) assetSceneInfo.set(null);
-      },
+      enter: info.enter,
+      exit: info.exit,
     };
   },
 };
