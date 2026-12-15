@@ -20,6 +20,9 @@ import { SceneDirector, type ActiveScene } from "../scenes/SceneDirector";
 import { sceneRegistry } from "../scenes/SceneRegistry";
 import type { SceneId } from "../scenes/contracts";
 import { resourceLedger, sharedResources } from "../resources/ResourceScope";
+import { assetManager } from "../assets/assetRuntime";
+import { frameSampler, qualityController, reportRendererBackend } from "../quality/qualityRuntime";
+import { effectivePixelRatio } from "../quality/profiles";
 import { COLOR_MANAGEMENT, DPR_RANGE, RENDERER_PARAMETERS } from "./rendererConfig";
 import type { RendererController } from "./rendererState";
 import { getRenderBridge, setRenderBridge } from "./renderBridge";
@@ -54,6 +57,16 @@ const idFor = (object: object, kind: keyof typeof serial) => {
   return id;
 };
 
+/**
+ * Diagnostics-only override of the restoration timeout (?restoreTimeoutMs=…), so slow test machines
+ * can inspect the context-lost state for longer. Removed from the normal production build.
+ */
+function diagnosticRestoreTimeoutMs(): number | null {
+  if (!(import.meta.env.DEV || import.meta.env.MODE === "diagnostics")) return null;
+  const value = Number(new URLSearchParams(window.location.search).get("restoreTimeoutMs"));
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
 class RuntimeSession {
   readonly director: SceneDirector;
   readonly camera = new PerspectiveCamera(DEFAULT_CAMERA.fov, 1, DEFAULT_CAMERA.near, DEFAULT_CAMERA.far);
@@ -85,6 +98,10 @@ class RuntimeSession {
       ledger: resourceLedger,
       shared: sharedResources,
       onEvent: recordLifecycleEvent,
+      // Phase 02.5: scenes load assets through leases bound to their request scope, and pick
+      // variants for the effective quality tier.
+      assets: assetManager,
+      qualityTier: () => qualityController.getSnapshot().profile.assetTier,
       hooks: {
         invalidate: () => this.invalidate(),
         isReducedMotion: () => this.reducedMotion,
@@ -117,6 +134,24 @@ class RuntimeSession {
           this.identity.rendererId = idFor(renderer, "renderer");
           this.identity.contextId = idFor(renderer.getContext(), "context");
           this.loseContextExtension = renderer.getContext().getExtension("WEBGL_lose_context");
+          // Phase 02.5: the context is lost BEFORE the browser dispatches webglcontextlost, and a frame
+          // can still run in between. If that frame must compile a new program (for example right
+          // after an environment map was applied), three.js throws (getProgramInfoLog() is null on a
+          // lost context). Nothing can be drawn on a lost context anyway, so skip the draw.
+          const draw = renderer.render.bind(renderer);
+          const glContext = renderer.getContext();
+          renderer.render = (scene, camera) => {
+            if (glContext.isContextLost()) {
+              renderCounters.lostContextDrawsSkipped += 1;
+              return;
+            }
+            draw(scene, camera);
+          };
+          // Phase 02.5: the Asset Manager uses this same renderer (KTX2 support detection, PMREM).
+          assetManager.attachRenderer(renderer);
+          const gl = renderer.getContext();
+          const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+          reportRendererBackend(String(debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)));
           return renderer;
         },
         camera: this.camera,
@@ -136,6 +171,9 @@ class RuntimeSession {
     renderCounters.rendererInitMs = Math.round(performance.now() - startedAt);
     root.render(<SceneStage session={this} />);
     this.listen();
+    // Phase 02.5: quality changes adjust the drawing-buffer pixel ratio of THIS renderer. Nothing is
+    // recreated: no new canvas, renderer or context.
+    this.cleanups.push(qualityController.subscribe(() => this.applyQuality()));
     // Phase 02.4: let motion code request frames and see availability without importing the runtime.
     setRenderBridge({
       invalidate: () => this.invalidate(),
@@ -150,6 +188,9 @@ class RuntimeSession {
       renderCounters.contextLostEvents += 1;
       this.contextLost = true;
       this.clearRestoreTimer();
+      assetManager.contextLost();
+      frameSampler.reset("context-lost");
+      qualityController.interrupt();
       const next = this.controller.dispatch({ type: "context-lost" });
       this.director.suspend("webglcontextlost");
       this.applyFrameloop();
@@ -157,7 +198,7 @@ class RuntimeSession {
         this.restoreTimer = setTimeout(() => {
           this.restoreTimer = null;
           this.controller.dispatch({ type: "restore-timeout" });
-        }, this.controller.getPolicy().restoreTimeoutMs);
+        }, diagnosticRestoreTimeoutMs() ?? this.controller.getPolicy().restoreTimeoutMs);
       }
     };
     const onRestored = () => {
@@ -168,6 +209,9 @@ class RuntimeSession {
       if (next.status !== "ready") return;
       // three.js has re-initialized its GL state in its own listener (registered first).
       this.identity.contextId = this.renderer ? idFor(this.renderer.getContext(), "context") : null;
+      // GPU-only asset data (PMREM) becomes stale and is rebuilt when the scene prepares again.
+      assetManager.contextRestored();
+      frameSampler.reset("context-restored");
       this.director.resume();
       this.applyFrameloop();
       this.invalidate();
@@ -181,6 +225,8 @@ class RuntimeSession {
 
     const onVisibility = () => {
       this.hidden = document.visibilityState === "hidden";
+      frameSampler.reset("visibility");
+      qualityController.interrupt();
       this.applyFrameloop();
     };
     document.addEventListener("visibilitychange", onVisibility);
@@ -213,6 +259,8 @@ class RuntimeSession {
     const height = Math.round(rect.height);
     if (width === this.size.width && height === this.size.height) return;
     this.size = { width, height };
+    frameSampler.reset("resize");
+    qualityController.interrupt();
     this.getState?.().setSize(width, height, false, 0, 0);
     updateCameraAspect(this.camera, width, height);
     this.invalidate();
@@ -220,7 +268,23 @@ class RuntimeSession {
 
   bindStore(getState: () => RootState) {
     this.getState = getState;
+    this.applyQuality();
     this.applyFrameloop();
+    this.invalidate();
+  }
+
+  /** Apply the effective quality: drawing-buffer pixel ratio only (renderer, canvas, context persist). */
+  applyQuality() {
+    const state = this.getState?.();
+    if (!state || this.disposed) return;
+    const snapshot = qualityController.getSnapshot();
+    const dpr = effectivePixelRatio(snapshot.profile, window.devicePixelRatio || 1, snapshot.renderScale);
+    if (state.viewport.dpr !== dpr) {
+      state.setDpr(dpr);
+      renderCounters.qualityApplications += 1;
+      frameSampler.reset("quality-change");
+      qualityController.interrupt();
+    }
     this.invalidate();
   }
 
@@ -264,6 +328,7 @@ class RuntimeSession {
     if (this.disposed) return;
     this.disposed = true;
     if (getRenderBridge()?.director === this.director) setRenderBridge(null);
+    if (this.renderer) assetManager.detachRenderer(this.renderer);
     this.clearRestoreTimer();
     this.director.shutdown();
     directorSnapshotStore.set(this.director.getSnapshot());
@@ -291,6 +356,8 @@ function SceneStage({ session }: { session: RuntimeSession }) {
 
   useFrame((state, delta) => {
     renderCounters.frames += 1;
+    // Phase 02.5: frame-time samples come from this one loop, only while it runs continuously.
+    if (session.frameloop === "always") frameSampler.frame(performance.now());
     const active = director.getActive();
     active?.prepared.update?.({ delta, elapsed: state.clock.elapsedTime, invalidate: () => session.invalidate() });
   });
@@ -383,6 +450,7 @@ function installDiagnostics(session: RuntimeSession): void {
         memory: renderer ? { ...renderer.info.memory } : null,
         render: renderer ? { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, frame: renderer.info.render.frame } : null,
         programs: renderer?.info.programs?.length ?? null,
+        programKeys: renderer?.info.programs?.map((program) => `${program.name}#${program.usedTimes}`) ?? null,
         ledger: resourceLedger.snapshot(),
         sharedResources: sharedResources.size,
         contextLost: gl ? gl.isContextLost() : null,
@@ -412,6 +480,27 @@ function installDiagnostics(session: RuntimeSession): void {
       if (!session.loseContextExtension) return false;
       session.loseContextExtension.loseContext();
       return true;
+    },
+    /**
+     * Phase 02.5 regression probe: lose the context and, in the same task (before the browser can
+     * dispatch webglcontextlost), draw a material that needs a NEW shader program. Returns the
+     * number of skipped draws, or throws if the renderer tried to compile on the lost context.
+     */
+    loseContextAndDrawNewProgram: () => {
+      if (!session.loseContextExtension || !session.renderer) return null;
+      session.loseContextExtension.loseContext();
+      const probe = new Group();
+      const material = new MeshBasicMaterial({ color: 0xff00ff });
+      material.defines = { ZT_LOST_CONTEXT_PROBE: String(performance.now()) };
+      const geometry = new SphereGeometry(0.1, 4, 2);
+      probe.add(new Mesh(geometry, material));
+      try {
+        session.renderer.render(probe, session.camera);
+      } finally {
+        geometry.dispose();
+        material.dispose();
+      }
+      return renderCounters.lostContextDrawsSkipped;
     },
     restoreContext: () => {
       if (!session.loseContextExtension) return false;

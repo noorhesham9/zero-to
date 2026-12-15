@@ -24,6 +24,10 @@ export interface RenderCounters {
   contextRestoredEvents: number;
   rendererInitMs: number | null;
   lastActivationMs: number | null;
+  /** Phase 02.5: quality changes applied to the drawing buffer (pixel ratio) of the same renderer. */
+  qualityApplications: number;
+  /** Phase 02.5: draws skipped because the context was already lost (before its event). */
+  lostContextDrawsSkipped: number;
 }
 
 export const renderCounters: RenderCounters = {
@@ -35,6 +39,8 @@ export const renderCounters: RenderCounters = {
   contextRestoredEvents: 0,
   rendererInitMs: null,
   lastActivationMs: null,
+  qualityApplications: 0,
+  lostContextDrawsSkipped: 0,
 };
 
 /** Bounded lifecycle event log (most recent last). */
@@ -61,6 +67,8 @@ export interface RenderSnapshot {
   memory: { geometries: number; textures: number } | null;
   render: { calls: number; triangles: number; frame: number } | null;
   programs: number | null;
+  /** Program names with their use counts (diagnostics: which shader variants are alive). */
+  programKeys: string[] | null;
   ledger: unknown;
   sharedResources: number;
   contextLost: boolean | null;
@@ -76,6 +84,8 @@ export interface RenderDiagnosticsApi {
   /** WEBGL_lose_context; returns false when the extension is unavailable. */
   loseContext(): boolean;
   restoreContext(): boolean;
+  /** Phase 02.5: lose the context and draw a new program before the loss event (regression probe). */
+  loseContextAndDrawNewProgram(): number | null;
   /** Request a scene directly (bypasses routes; diagnostics only). */
   request(id: string | null): void;
   retryFailed(): void;
