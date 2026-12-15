@@ -60,7 +60,8 @@
 .wordmark:hover { color: var(--color-fg); }
 .wordmark img { width: 25px; height: 33px; object-fit: contain; }
 
-.nav-list { display: flex; align-items: center; gap: clamp(var(--space-4), 2.6vw, var(--space-7)); }
+/* The 14 px step keeps the desktop navigation inside 768 px when text is enlarged to 200%. */
+.nav-list { display: flex; align-items: center; gap: clamp(min(var(--space-4), 14px), 2.6vw, var(--space-7)); }
 .site-nav a {
   display: inline-flex;
   align-items: center;
@@ -142,4 +143,4 @@
 }
 .footer-inner a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--touch-target); color: var(--color-fg-secondary); }
 .footer-inner a:hover { color: var(--color-fg); text-decoration: underline; }
-.footer-links { display: flex; gap: var(--space-5); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }

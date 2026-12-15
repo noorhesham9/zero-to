@@ -103,9 +103,10 @@ details[open] .plus::after { transform: rotate(0); }
   .split-layout { gap: var(--space-7); }
 }
 @media (max-width: 767px) {
-  .split-layout, .project-layout { grid-template-columns: 1fr; }
+  /* Long words wrap instead of widening the page when text is enlarged to 200% (from 320 px up). */
+  .split-layout, .project-layout { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
   .section-head { flex-direction: column; align-items: flex-start; }
-  .case { grid-template-columns: 1fr; }
+  .case { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
   .case-copy { padding: var(--space-5); }
   .case-copy p { margin-top: var(--space-3); }
 }
