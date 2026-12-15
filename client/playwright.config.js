@@ -30,9 +30,9 @@ export default defineConfig({
     video: "off",
   },
   projects: [
-    { name: "chromium-desktop", testIgnore: /(rendering|hardware|motion)[\\/]/, use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium-desktop", testIgnore: /(rendering|hardware|motion|assets)[\\/]/, use: { ...devices["Desktop Chrome"] } },
     // Mobile viewport emulation in Chromium. Not a real-device or Safari test.
-    { name: "chromium-mobile", testIgnore: /(rendering|hardware|motion)[\\/]/, use: { ...devices["Pixel 7"] } },
+    { name: "chromium-mobile", testIgnore: /(rendering|hardware|motion|assets)[\\/]/, use: { ...devices["Pixel 7"] } },
     // Phase 02.3 renderer tests against the diagnostics build. Headless Chromium renders WebGL 2
     // with SwiftShader (software): functional verification, not GPU performance.
     {
@@ -56,6 +56,17 @@ export default defineConfig({
       testMatch: /motion[\\/]mobile\.spec\.js/,
       use: { ...devices["Pixel 7"], baseURL: DIAGNOSTICS_URL },
     },
+    // Phase 02.5 asset loading, ownership, adaptive quality and integration tests (diagnostics build).
+    {
+      name: "assets-desktop",
+      testMatch: /assets[\\/](loading|quality|integration|stress)\.spec\.js/,
+      use: { ...devices["Desktop Chrome"], baseURL: DIAGNOSTICS_URL },
+    },
+    {
+      name: "assets-mobile",
+      testMatch: /assets[\\/]mobile\.spec\.js/,
+      use: { ...devices["Pixel 7"], baseURL: DIAGNOSTICS_URL },
+    },
     {
       // WebGL switched off in the browser itself (not an injected failure).
       name: "rendering-webgl-disabled",
@@ -66,7 +77,7 @@ export default defineConfig({
     ...(process.env.ZT_EVIDENCE_DIR
       ? [{
           name: "rendering-evidence",
-          testMatch: /(rendering|motion)[\\/]evidence\.recording\.js/,
+          testMatch: /(rendering|motion|assets)[\\/]evidence\.recording\.js/,
           use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 720 }, baseURL: DIAGNOSTICS_URL, video: { mode: "on", size: { width: 1280, height: 720 } } },
         }]
       : []),
@@ -75,7 +86,7 @@ export default defineConfig({
     ...(process.env.ZT_HARDWARE_GPU
       ? [{
           name: "hardware-gpu-chrome",
-          testMatch: /hardware[\\/]hardware-(gpu|composition)\.smoke\.js/,
+          testMatch: /hardware[\\/]hardware-(gpu|composition|assets)\.smoke\.js/,
           use: {
             ...devices["Desktop Chrome"], channel: "chrome", headless: false, viewport: { width: 1280, height: 720 }, baseURL: DIAGNOSTICS_URL,
             // Playwright normally keeps hidden and occluded pages running; drop only those automation

@@ -12,7 +12,24 @@ import { test as base, expect } from "@playwright/test";
 
 export const CONTACT_ENDPOINT = "https://zero-to.vercel.app/Api/v1/sendMessage";
 
+// Phase 02.5: the Adaptive Quality Engine now sets the renderer's pixel ratio for every scene (on
+// the SwiftShader test renderer, automatic quality is capped at Balanced, scale 0.65). The Phase
+// 02.3 / 02.4 rendering, motion and hardware suites were written for the full pixel ratio, so they
+// run with the manual Ultra preference: render scale 1 and the device ratio capped at 2, which is
+// exactly the accepted Phase 02.3 policy. Their assertions are unchanged. Quality-driven pixel
+// ratios are covered by the asset and quality suites (tests/e2e/assets/).
+const QUALITY_PREFERENCE_KEY = "zero-to.experience.quality.v1";
+const PINNED_ULTRA = /[\\/](rendering|motion)[\\/]|hardware-(gpu|composition)\.smoke\.js$/;
+
 export const test = base.extend({
+  pinnedQuality: [
+    async ({ page }, use, testInfo) => {
+      const pinned = PINNED_ULTRA.test(testInfo.file);
+      if (pinned) await page.addInitScript(([key]) => window.localStorage.setItem(key, "ultra"), [QUALITY_PREFERENCE_KEY]);
+      await use(pinned ? "ultra" : null);
+    },
+    { auto: true },
+  ],
   guard: [
     async ({ page, baseURL }, use) => {
       const origin = new URL(baseURL).origin;
@@ -26,7 +43,7 @@ export const test = base.extend({
         blocked.push(`${route.request().method()} ${url}`);
         return route.abort("blockedbyclient");
       });
-      page.on("pageerror", (error) => pageErrors.push(error.message));
+      page.on("pageerror", (error) => pageErrors.push(process.env.ZT_STACKS ? String(error.stack) : error.message));
       page.on("response", (response) => {
         if (response.url().startsWith(origin) && response.status() >= 400) failed.push(`${response.status()} ${response.url()}`);
       });
