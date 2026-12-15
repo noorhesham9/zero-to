@@ -16,7 +16,17 @@ import { registerLabApi } from "../motionDiagnostics";
 // All three layers follow ONE progress value through ONE pose. DOM-only fallback: no masks, no
 // decorative back layer, the whole headline readable.
 
-export function CompositionLab({ reducedMotion }: { reducedMotion: boolean }) {
+export function CompositionLab({
+  reducedMotion,
+  sceneId = DIAGNOSTIC_SCENES.composition,
+  composition = "masked",
+}: {
+  reducedMotion: boolean;
+  /** Phase 02.5: the asset-lab variant uses the managed-model composition scene. */
+  sceneId?: string;
+  /** Phase 02.5: quality profile composition ("dom" in Lite keeps the whole headline readable). */
+  composition?: "masked" | "dom";
+}) {
   const section = useRef<HTMLElement>(null);
   const headline = useRef<HTMLHeadingElement>(null);
   const front = useRef<HTMLSpanElement>(null);
@@ -27,7 +37,7 @@ export function CompositionLab({ reducedMotion }: { reducedMotion: boolean }) {
   const renderer = useSyncExternalStore(rendererController.subscribe, rendererController.getState);
   const director = useSyncExternalStore(directorSnapshotStore.subscribe, directorSnapshotStore.get);
   const handleRef = useRef<HybridCompositionHandle | null>(null);
-  const hybridReady = renderer.status === "ready" && director?.activeId === DIAGNOSTIC_SCENES.composition;
+  const hybridReady = renderer.status === "ready" && director?.activeId === sceneId && composition === "masked";
 
   useEffect(() => {
     if (!section.current || !headline.current || !front.current || !behind.current) return;

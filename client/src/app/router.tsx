@@ -46,6 +46,16 @@ const renderLabRoutes = import.meta.env.DEV || import.meta.env.MODE === "diagnos
         ]);
         return { Component: lab.MotionLabPage, handle: scenes.motionLabHandle };
       },
+    }, {
+      // Asset and quality lab (Phase 02.5): same build restriction.
+      path: "__asset-lab/:lab?",
+      lazy: async () => {
+        const [lab, scenes] = await Promise.all([
+          import("../features/asset-lab/AssetLabPage"),
+          import("../features/asset-lab/assetLabScenes"),
+        ]);
+        return { Component: lab.AssetLabPage, handle: scenes.assetLabHandle };
+      },
     }]
   : [];
 

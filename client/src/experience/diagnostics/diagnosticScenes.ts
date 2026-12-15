@@ -22,6 +22,8 @@ export const DIAGNOSTIC_SCENES = {
   controlled: "diagnostic/controlled",
   motion: "diagnostic/motion",
   composition: "diagnostic/composition",
+  assets: "diagnostic/assets",
+  assetComposition: "diagnostic/asset-composition",
 } as const;
 
 type GateKind = "load" | "prepare";
@@ -127,6 +129,18 @@ const definitions: SceneDefinition[] = [
     kind: "diagnostic",
     label: "Diagnostic H — hybrid composition object",
     load: withFixtures(DIAGNOSTIC_SCENES.composition, async () => (await import("./scenes/DiagnosticCompositionScene")).diagnosticCompositionScene),
+  },
+  {
+    id: DIAGNOSTIC_SCENES.assets,
+    kind: "diagnostic",
+    label: "Diagnostic I — managed assets (Phase 02.5)",
+    load: withFixtures(DIAGNOSTIC_SCENES.assets, async () => (await import("./scenes/DiagnosticAssetScene")).diagnosticAssetScene),
+  },
+  {
+    id: DIAGNOSTIC_SCENES.assetComposition,
+    kind: "diagnostic",
+    label: "Diagnostic J — hybrid composition with a managed model (Phase 02.5)",
+    load: withFixtures(DIAGNOSTIC_SCENES.assetComposition, async () => (await import("./scenes/DiagnosticAssetCompositionScene")).diagnosticAssetCompositionScene),
   },
 ];
 

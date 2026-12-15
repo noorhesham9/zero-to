@@ -30,7 +30,7 @@ const timingOverride = (() => {
   return value > 0 ? { chargeMs: value, restoreFullMs: Math.round((value * 550) / 1600) } : undefined;
 })();
 
-function HoldCard({ mode, disabled }: { mode: HoldMode; disabled: boolean }) {
+export function HoldCard({ mode, disabled }: { mode: HoldMode; disabled: boolean }) {
   const { controlRef, machine, state } = useHold(mode, { owner: `lab:hold-${mode}`, subscribeFrame, disabled, policy: timingOverride });
   const card = useRef<HTMLElement>(null);
   const [alternativeOn, setAlternativeOn] = useState(false);
