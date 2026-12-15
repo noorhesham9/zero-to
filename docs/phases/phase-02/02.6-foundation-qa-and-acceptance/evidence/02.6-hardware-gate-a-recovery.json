@@ -1,0 +1,64 @@
+{
+  "environment": {
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36",
+    "backend": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "cadence": {
+      "refreshMs": 13.299999999999955,
+      "intervals": 48,
+      "p20": 13.299999999999955,
+      "p50": 13.300000000000068,
+      "hz": 75
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "history": [
+    {
+      "at": 4241.0999999940395,
+      "from": "high",
+      "to": "balanced",
+      "fromScale": 0.85,
+      "toScale": 0.65,
+      "cause": "sustained frame time p90 26.8 ms on a 13.3 ms cadence (continuous)"
+    },
+    {
+      "at": 21977.09999999404,
+      "from": "balanced",
+      "to": "high",
+      "fromScale": 0.65,
+      "toScale": 0.85,
+      "cause": "sustained refresh-aware headroom: p90 13.4 ms on a 13.3 ms display cadence, CPU render p90 0.2 ms ≤ 6.6 ms (continuous); trial started"
+    },
+    {
+      "at": 37685.89999999106,
+      "from": "high",
+      "to": "ultra",
+      "fromScale": 0.85,
+      "toScale": 1,
+      "cause": "sustained refresh-aware headroom: p90 13.5 ms on a 13.3 ms display cadence, CPU render p90 0.2 ms ≤ 6.6 ms (continuous); trial started"
+    }
+  ],
+  "trialOutcomes": [
+    {
+      "at": 29071.09999999404,
+      "from": "balanced",
+      "to": "high",
+      "outcome": "confirmed",
+      "evidenceMs": 6081,
+      "detail": "confirmed after 6081 ms of valid evidence (last p90 13.5 ms)"
+    },
+    {
+      "at": 44793.59999999404,
+      "from": "high",
+      "to": "ultra",
+      "outcome": "confirmed",
+      "evidenceMs": 6080,
+      "detail": "confirmed after 6080 ms of valid evidence (last p90 13.4 ms)"
+    }
+  ]
+}

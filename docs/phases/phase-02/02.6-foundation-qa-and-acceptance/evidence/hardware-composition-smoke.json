@@ -1,0 +1,207 @@
+{
+  "browserVersion": "159.0.8154.58",
+  "steps": [
+    {
+      "name": "gsap forward and reverse",
+      "x0": 51.52162499999997,
+      "xMid": 529.582104024,
+      "pMid": 0.505623,
+      "pReverse": 0.500208,
+      "rendererFramesForward": 180,
+      "idleFramesAfter1s": 0
+    },
+    {
+      "name": "selective overlap",
+      "overFront": {
+        "white": 1754,
+        "blue": 3397,
+        "orange": 0,
+        "dark": 0,
+        "other": 33,
+        "total": 5184
+      },
+      "overBehind": {
+        "white": 0,
+        "blue": 5168,
+        "orange": 0,
+        "dark": 0,
+        "other": 16,
+        "total": 5184
+      }
+    },
+    {
+      "name": "context loss",
+      "screencast": {
+        "frames": 4,
+        "maxWhiteShare": 0
+      },
+      "readable": {
+        "emptyArea": {
+          "background": "#08090D",
+          "whiteShare": 0
+        },
+        "headlineFront": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.364
+        },
+        "headlineBehind": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.42
+        },
+        "label": {
+          "background": "#08090D",
+          "foreground": "#C9FF38",
+          "painted": "#C9FF38",
+          "computedRatio": 16.91,
+          "paintedRatio": 16.91,
+          "whiteShare": 0
+        },
+        "playButton": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.044
+        },
+        "reverseButton": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.044
+        },
+        "progressLabel": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.011
+        },
+        "slider": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#99C8FF",
+          "computedRatio": 18.08,
+          "paintedRatio": 11.43,
+          "whiteShare": 0
+        }
+      },
+      "focus": {
+        "ring": "#C9FF38",
+        "background": "#08090D",
+        "ratio": 16.91,
+        "ringPixels": 564,
+        "outlineStyle": "solid"
+      }
+    },
+    {
+      "name": "restoration",
+      "screencast": {
+        "frames": 2,
+        "maxWhiteShare": 0
+      },
+      "sphere": {
+        "white": 0,
+        "blue": 1296,
+        "orange": 0,
+        "dark": 0,
+        "other": 0,
+        "total": 1296
+      },
+      "readable": {
+        "emptyArea": {
+          "background": "#08090D",
+          "whiteShare": 0
+        },
+        "headlineFront": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.364
+        },
+        "headlineBehind": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.32
+        },
+        "label": {
+          "background": "#08090D",
+          "foreground": "#C9FF38",
+          "painted": "#C9FF38",
+          "computedRatio": 16.91,
+          "paintedRatio": 16.91,
+          "whiteShare": 0
+        },
+        "playButton": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.044
+        },
+        "reverseButton": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.044
+        },
+        "progressLabel": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#F5F4F0",
+          "computedRatio": 18.08,
+          "paintedRatio": 18.08,
+          "whiteShare": 0.011
+        },
+        "slider": {
+          "background": "#08090D",
+          "foreground": "#F5F4F0",
+          "painted": "#99C8FF",
+          "computedRatio": 18.08,
+          "paintedRatio": 11.43,
+          "whiteShare": 0
+        }
+      },
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "counters": {
+        "rendererCreations": 1,
+        "canvasElementsCreated": 1,
+        "contextLostEvents": 1,
+        "contextRestoredEvents": 1
+      }
+    }
+  ],
+  "backend": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "dpr": 1
+  },
+  "pass": true
+}

@@ -1,0 +1,626 @@
+{
+ "status": "completed",
+ "mode": "hardware",
+ "minutesRequested": 30,
+ "minutesElapsed": 30.2,
+ "backend": {
+  "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ "counts": {
+  "cycles": 176,
+  "sceneReplacements": 528,
+  "qualityChanges": 352,
+  "acquireRelease": 704,
+  "cancellations": 704,
+  "evictions": 176,
+  "holds": 528,
+  "compositionRuns": 352,
+  "scrolls": 176,
+  "contextLosses": 3,
+  "routes": 176,
+  "automaticChanges": 1
+ },
+ "problems": {
+  "pageErrors": [],
+  "invalidOperations": 0,
+  "external": []
+ },
+ "snapshots": [
+  {
+   "label": "warmed baseline",
+   "minute": 1.4,
+   "cycles": 8,
+   "heapMB": 9.78,
+   "domNodes": 400,
+   "listeners": 213,
+   "documents": 2,
+   "identity": {
+    "canvasId": 1,
+    "rendererId": 1,
+    "contextId": 1
+   },
+   "geometries": 11,
+   "textures": 3,
+   "programs": 7,
+   "ledgerLive": 14,
+   "kinds": {
+    "subscription": 3,
+    "asset-lease": 2,
+    "geometry": 3,
+    "material": 3,
+    "texture": 2,
+    "object": 1,
+    "render-target": 0
+   },
+   "disposalErrors": 0,
+   "cacheEntries": 3,
+   "cacheBytesEstimate": 100813,
+   "leases": 3,
+   "queue": {
+    "running": 0,
+    "waiting": 0
+   },
+   "gpuServices": [
+    "ktx2",
+    "pmrem"
+   ],
+   "modelInstances": 2,
+   "timelines": 0,
+   "scrollTriggers": 0,
+   "frameSubscribers": 0,
+   "qualityListeners": 5,
+   "processes": {
+    "browser": {
+     "count": 1,
+     "cpuSeconds": 4,
+     "privateMB": 41
+    },
+    "renderer": {
+     "count": 3,
+     "cpuSeconds": 13,
+     "privateMB": 136
+    },
+    "GPU": {
+     "count": 1,
+     "cpuSeconds": 19,
+     "privateMB": 235
+    },
+    "network.mojom.NetworkService": {
+     "count": 1,
+     "cpuSeconds": 0,
+     "privateMB": 13
+    },
+    "storage.mojom.StorageService": {
+     "count": 1,
+     "cpuSeconds": 0,
+     "privateMB": 8
+    }
+   },
+   "gpu": {
+    "wholeGpuMemoryMB": 1070,
+    "temperatureC": 33,
+    "utilization": 30
+   }
+  },
+  {
+   "label": "5 min",
+   "minute": 5,
+   "cycles": 29,
+   "heapMB": 10.36,
+   "domNodes": 400,
+   "listeners": 213,
+   "documents": 2,
+   "identity": {
+    "canvasId": 1,
+    "rendererId": 1,
+    "contextId": 1
+   },
+   "geometries": 11,
+   "textures": 3,
+   "programs": 7,
+   "ledgerLive": 14,
+   "kinds": {
+    "subscription": 3,
+    "asset-lease": 2,
+    "geometry": 3,
+    "material": 3,
+    "texture": 2,
+    "object": 1,
+    "render-target": 0
+   },
+   "disposalErrors": 0,
+   "cacheEntries": 3,
+   "cacheBytesEstimate": 100813,
+   "leases": 3,
+   "queue": {
+    "running": 0,
+    "waiting": 0
+   },
+   "gpuServices": [
+    "ktx2",
+    "pmrem"
+   ],
+   "modelInstances": 2,
+   "timelines": 0,
+   "scrollTriggers": 0,
+   "frameSubscribers": 0,
+   "qualityListeners": 5,
+   "processes": {
+    "browser": {
+     "count": 1,
+     "cpuSeconds": 8,
+     "privateMB": 42
+    },
+    "renderer": {
+     "count": 3,
+     "cpuSeconds": 40,
+     "privateMB": 135
+    },
+    "GPU": {
+     "count": 1,
+     "cpuSeconds": 52,
+     "privateMB": 229
+    },
+    "network.mojom.NetworkService": {
+     "count": 1,
+     "cpuSeconds": 1,
+     "privateMB": 14
+    },
+    "storage.mojom.StorageService": {
+     "count": 1,
+     "cpuSeconds": 0,
+     "privateMB": 8
+    }
+   },
+   "gpu": {
+    "wholeGpuMemoryMB": 1099,
+    "temperatureC": 34,
+    "utilization": 27
+   }
+  },
+  {
+   "label": "10 min",
+   "minute": 10.2,
+   "cycles": 59,
+   "heapMB": 10.83,
+   "domNodes": 400,
+   "listeners": 213,
+   "documents": 2,
+   "identity": {
+    "canvasId": 1,
+    "rendererId": 1,
+    "contextId": 1
+   },
+   "geometries": 3,
+   "textures": 2,
+   "programs": 3,
+   "ledgerLive": 14,
+   "kinds": {
+    "subscription": 3,
+    "asset-lease": 2,
+    "geometry": 3,
+    "material": 3,
+    "texture": 2,
+    "object": 1,
+    "render-target": 0
+   },
+   "disposalErrors": 0,
+   "cacheEntries": 3,
+   "cacheBytesEstimate": 100813,
+   "leases": 3,
+   "queue": {
+    "running": 0,
+    "waiting": 0
+   },
+   "gpuServices": [
+    "ktx2",
+    "pmrem"
+   ],
+   "modelInstances": 2,
+   "timelines": 0,
+   "scrollTriggers": 0,
+   "frameSubscribers": 0,
+   "qualityListeners": 5,
+   "processes": {
+    "browser": {
+     "count": 1,
+     "cpuSeconds": 13,
+     "privateMB": 42
+    },
+    "renderer": {
+     "count": 3,
+     "cpuSeconds": 75,
+     "privateMB": 135
+    },
+    "GPU": {
+     "count": 1,
+     "cpuSeconds": 95,
+     "privateMB": 224
+    },
+    "network.mojom.NetworkService": {
+     "count": 1,
+     "cpuSeconds": 2,
+     "privateMB": 14
+    },
+    "storage.mojom.StorageService": {
+     "count": 1,
+     "cpuSeconds": 0,
+     "privateMB": 8
+    }
+   },
+   "gpu": {
+    "wholeGpuMemoryMB": 1087,
+    "temperatureC": 34,
+    "utilization": 26
+   }
+  },
+  {
+   "label": "15 min",
+   "minute": 15.1,
+   "cycles": 88,
+   "heapMB": 11.21,
+   "domNodes": 400,
+   "listeners": 213,
+   "documents": 2,
+   "identity": {
+    "canvasId": 1,
+    "rendererId": 1,
+    "contextId": 1
+   },
+   "geometries": 11,
+   "textures": 3,
+   "programs": 7,
+   "ledgerLive": 14,
+   "kinds": {
+    "subscription": 3,
+    "asset-lease": 2,
+    "geometry": 3,
+    "material": 3,
+    "texture": 2,
+    "object": 1,
+    "render-target": 0
+   },
+   "disposalErrors": 0,
+   "cacheEntries": 3,
+   "cacheBytesEstimate": 100813,
+   "leases": 3,
+   "queue": {
+    "running": 0,
+    "waiting": 0
+   },
+   "gpuServices": [
+    "ktx2",
+    "pmrem"
+   ],
+   "modelInstances": 2,
+   "timelines": 0,
+   "scrollTriggers": 0,
+   "frameSubscribers": 0,
+   "qualityListeners": 5,
+   "processes": {
+    "browser": {
+     "count": 1,
+     "cpuSeconds": 18,
+     "privateMB": 42
+    },
+    "renderer": {
+     "count": 3,
+     "cpuSeconds": 108,
+     "privateMB": 135
+    },
+    "GPU": {
+     "count": 1,
+     "cpuSeconds": 135,
+     "privateMB": 244
+    },
+    "network.mojom.NetworkService": {
+     "count": 1,
+     "cpuSeconds": 2,
+     "privateMB": 14
+    },
+    "storage.mojom.StorageService": {
+     "count": 1,
+     "cpuSeconds": 0,
+     "privateMB": 8
+    }
+   },
+   "gpu": {
+    "wholeGpuMemoryMB": 1073,
+    "temperatureC": 34,
+    "utilization": 27
+   }
+  },
+  {
+   "label": "20 min",
+   "minute": 20.1,
+   "cycles": 117,
+   "heapMB": 11.45,
+   "domNodes": 400,
+   "listeners": 213,
+   "documents": 2,
+   "identity": {
+    "canvasId": 1,
+    "rendererId": 1,
+    "contextId": 1
+   },
+   "geometries": 3,
+   "textures": 2,
+   "programs": 3,
+   "ledgerLive": 14,
+   "kinds": {
+    "subscription": 3,
+    "asset-lease": 2,
+    "geometry": 3,
+    "material": 3,
+    "texture": 2,
+    "object": 1,
+    "render-target": 0
+   },
+   "disposalErrors": 0,
+   "cacheEntries": 3,
+   "cacheBytesEstimate": 100813,
+   "leases": 3,
+   "queue": {
+    "running": 0,
+    "waiting": 0
+   },
+   "gpuServices": [
+    "ktx2",
+    "pmrem"
+   ],
+   "modelInstances": 2,
+   "timelines": 0,
+   "scrollTriggers": 0,
+   "frameSubscribers": 0,
+   "qualityListeners": 5,
+   "processes": {
+    "browser": {
+     "count": 1,
+     "cpuSeconds": 23,
+     "privateMB": 42
+    },
+    "renderer": {
+     "count": 3,
+     "cpuSeconds": 141,
+     "privateMB": 136
+    },
+    "GPU": {
+     "count": 1,
+     "cpuSeconds": 176,
+     "privateMB": 229
+    },
+    "network.mojom.NetworkService": {
+     "count": 1,
+     "cpuSeconds": 3,
+     "privateMB": 14
+    },
+    "storage.mojom.StorageService": {
+     "count": 1,
+     "cpuSeconds": 0,
+     "privateMB": 8
+    }
+   },
+   "gpu": {
+    "wholeGpuMemoryMB": 1076,
+    "temperatureC": 34,
+    "utilization": 29
+   }
+  },
+  {
+   "label": "25 min",
+   "minute": 25.2,
+   "cycles": 147,
+   "heapMB": 11.79,
+   "domNodes": 400,
+   "listeners": 213,
+   "documents": 2,
+   "identity": {
+    "canvasId": 1,
+    "rendererId": 1,
+    "contextId": 1
+   },
+   "geometries": 11,
+   "textures": 3,
+   "programs": 7,
+   "ledgerLive": 14,
+   "kinds": {
+    "subscription": 3,
+    "asset-lease": 2,
+    "geometry": 3,
+    "material": 3,
+    "texture": 2,
+    "object": 1,
+    "render-target": 0
+   },
+   "disposalErrors": 0,
+   "cacheEntries": 3,
+   "cacheBytesEstimate": 100813,
+   "leases": 3,
+   "queue": {
+    "running": 0,
+    "waiting": 0
+   },
+   "gpuServices": [
+    "ktx2",
+    "pmrem"
+   ],
+   "modelInstances": 2,
+   "timelines": 0,
+   "scrollTriggers": 0,
+   "frameSubscribers": 0,
+   "qualityListeners": 5,
+   "processes": {
+    "browser": {
+     "count": 1,
+     "cpuSeconds": 28,
+     "privateMB": 42
+    },
+    "renderer": {
+     "count": 3,
+     "cpuSeconds": 175,
+     "privateMB": 139
+    },
+    "GPU": {
+     "count": 1,
+     "cpuSeconds": 218,
+     "privateMB": 239
+    },
+    "network.mojom.NetworkService": {
+     "count": 1,
+     "cpuSeconds": 3,
+     "privateMB": 14
+    },
+    "storage.mojom.StorageService": {
+     "count": 1,
+     "cpuSeconds": 0,
+     "privateMB": 8
+    }
+   },
+   "gpu": {
+    "wholeGpuMemoryMB": 1073,
+    "temperatureC": 34,
+    "utilization": 28
+   }
+  },
+  {
+   "label": "end",
+   "minute": 30.1,
+   "cycles": 176,
+   "heapMB": 12.03,
+   "domNodes": 400,
+   "listeners": 213,
+   "documents": 2,
+   "identity": {
+    "canvasId": 1,
+    "rendererId": 1,
+    "contextId": 1
+   },
+   "geometries": 11,
+   "textures": 3,
+   "programs": 7,
+   "ledgerLive": 14,
+   "kinds": {
+    "subscription": 3,
+    "asset-lease": 2,
+    "geometry": 3,
+    "material": 3,
+    "texture": 2,
+    "object": 1,
+    "render-target": 0
+   },
+   "disposalErrors": 0,
+   "cacheEntries": 3,
+   "cacheBytesEstimate": 100813,
+   "leases": 3,
+   "queue": {
+    "running": 0,
+    "waiting": 0
+   },
+   "gpuServices": [
+    "ktx2",
+    "pmrem"
+   ],
+   "modelInstances": 2,
+   "timelines": 0,
+   "scrollTriggers": 0,
+   "frameSubscribers": 0,
+   "qualityListeners": 5,
+   "processes": {
+    "browser": {
+     "count": 1,
+     "cpuSeconds": 33,
+     "privateMB": 42
+    },
+    "renderer": {
+     "count": 3,
+     "cpuSeconds": 208,
+     "privateMB": 139
+    },
+    "GPU": {
+     "count": 1,
+     "cpuSeconds": 259,
+     "privateMB": 242
+    },
+    "network.mojom.NetworkService": {
+     "count": 1,
+     "cpuSeconds": 4,
+     "privateMB": 14
+    },
+    "storage.mojom.StorageService": {
+     "count": 1,
+     "cpuSeconds": 0,
+     "privateMB": 8
+    }
+   },
+   "gpu": {
+    "wholeGpuMemoryMB": 1074,
+    "temperatureC": 34,
+    "utilization": 31
+   }
+  },
+  {
+   "label": "after cleanup",
+   "minute": 30.2,
+   "idleFramesIn5s": 0,
+   "heapMB": 11.32,
+   "identity": {
+    "canvasId": 1,
+    "rendererId": 1,
+    "contextId": 1
+   },
+   "geometries": 7,
+   "textures": 1,
+   "programs": 2,
+   "kinds": {
+    "subscription": 0,
+    "asset-lease": 0,
+    "geometry": 0,
+    "material": 0,
+    "texture": 0,
+    "object": 0,
+    "render-target": 0
+   },
+   "cacheEntries": 0,
+   "leases": 0,
+   "gpuServices": [
+    "ktx2",
+    "pmrem"
+   ],
+   "timelines": 0,
+   "frameSubscribers": 0,
+   "processes": {
+    "browser": {
+     "count": 1,
+     "cpuSeconds": 33,
+     "privateMB": 42
+    },
+    "renderer": {
+     "count": 3,
+     "cpuSeconds": 209,
+     "privateMB": 136
+    },
+    "GPU": {
+     "count": 1,
+     "cpuSeconds": 259,
+     "privateMB": 187
+    },
+    "network.mojom.NetworkService": {
+     "count": 1,
+     "cpuSeconds": 4,
+     "privateMB": 14
+    },
+    "storage.mojom.StorageService": {
+     "count": 1,
+     "cpuSeconds": 0,
+     "privateMB": 8
+    }
+   },
+   "gpu": {
+    "wholeGpuMemoryMB": 1090,
+    "temperatureC": 33,
+    "utilization": 3
+   }
+  }
+ ]
+}

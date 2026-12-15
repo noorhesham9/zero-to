@@ -1,0 +1,131 @@
+{
+  "results": {
+    "sceneReplacements": 100,
+    "qualityChanges": 100,
+    "acquireRelease": 200,
+    "sharedCancellation": {
+      "cycles": 50,
+      "cancelledTransfers": 50,
+      "cancelledQueued": 0
+    },
+    "cancelledVariantPreparations": {
+      "superseded": 50,
+      "swaps": 0,
+      "maxCoexisting": 2
+    },
+    "evictionReload": {
+      "cycles": 50,
+      "requests": 50
+    }
+  },
+  "before": {
+    "label": "warmed reference (assets scene, Balanced)",
+    "identity": {
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1
+    },
+    "rendererMemory": {
+      "geometries": 10,
+      "textures": 3
+    },
+    "programs": 6,
+    "programKeys": [
+      "external-albedo#1",
+      "SphericalGaussianBlur#1",
+      "external-albedo#1",
+      "EquirectangularToCubeUV#1",
+      "#1",
+      "marker#1"
+    ],
+    "ledgerLive": 14,
+    "repeatedDisposals": 0,
+    "discardedRequests": 0,
+    "cacheEntries": 3,
+    "leases": 3,
+    "modelInstancesLive": 2,
+    "queue": {
+      "running": 0,
+      "waiting": 0
+    },
+    "gpuServices": [
+      "ktx2",
+      "pmrem"
+    ],
+    "qualityListeners": 5,
+    "activeTimelines": 0,
+    "scrollTriggers": 0,
+    "counters": {
+      "requests": 17,
+      "deduplicated": 0,
+      "cacheHits": 9,
+      "cancelledQueued": 0,
+      "cancelledTransfers": 0,
+      "timeouts": 0,
+      "orphaned": 0,
+      "reattached": 0,
+      "lateResultsDisposed": 0,
+      "evictions": 4,
+      "failures": 0,
+      "fallbacksUsed": 0,
+      "rebuilds": 0,
+      "entriesCreated": 8,
+      "entriesDisposed": 5
+    }
+  },
+  "after": {
+    "label": "after stress (assets scene, Balanced)",
+    "identity": {
+      "canvasId": 1,
+      "rendererId": 1,
+      "contextId": 1
+    },
+    "rendererMemory": {
+      "geometries": 10,
+      "textures": 3
+    },
+    "programs": 6,
+    "programKeys": [
+      "external-albedo#1",
+      "SphericalGaussianBlur#1",
+      "external-albedo#1",
+      "EquirectangularToCubeUV#1",
+      "#1",
+      "marker#1"
+    ],
+    "ledgerLive": 14,
+    "repeatedDisposals": 0,
+    "discardedRequests": 0,
+    "cacheEntries": 3,
+    "leases": 3,
+    "modelInstancesLive": 2,
+    "queue": {
+      "running": 0,
+      "waiting": 0
+    },
+    "gpuServices": [
+      "ktx2",
+      "pmrem"
+    ],
+    "qualityListeners": 5,
+    "activeTimelines": 0,
+    "scrollTriggers": 0,
+    "counters": {
+      "requests": 845,
+      "deduplicated": 50,
+      "cacheHits": 590,
+      "cancelledQueued": 0,
+      "cancelledTransfers": 100,
+      "timeouts": 0,
+      "orphaned": 0,
+      "reattached": 0,
+      "lateResultsDisposed": 0,
+      "evictions": 61,
+      "failures": 0,
+      "fallbacksUsed": 0,
+      "rebuilds": 0,
+      "entriesCreated": 205,
+      "entriesDisposed": 102
+    }
+  }
+}

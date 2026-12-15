@@ -1,0 +1,85 @@
+{
+  "browserVersion": "159.0.8154.58",
+  "steps": [
+    {
+      "name": "scene A",
+      "pixel": "orange",
+      "ids": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      }
+    },
+    {
+      "name": "scene B continuous",
+      "frameTimesMs": {
+        "samples": 150,
+        "p50": 13.3,
+        "p95": 13.4,
+        "max": 13.5
+      },
+      "rendererFramesPerSecond": 77
+    },
+    {
+      "name": "background tab under Playwright (observation only)",
+      "visibilityState": "visible"
+    },
+    {
+      "name": "scene A idle",
+      "framesIn1s": 0
+    },
+    {
+      "name": "resize 390x844",
+      "client": "375x844",
+      "buffer": "375x844",
+      "aspect": 0.4443
+    },
+    {
+      "name": "resize 1440x900",
+      "client": "1425x900",
+      "buffer": "1425x900",
+      "aspect": 1.5833
+    },
+    {
+      "name": "cancellation",
+      "activeId": "diagnostic/replacement",
+      "ownedLive": 7
+    },
+    {
+      "name": "context loss + restore",
+      "identity": {
+        "canvasCount": 1,
+        "canvasInHost": true,
+        "canvasMark": "hw",
+        "contextMark": "hw",
+        "ids": {
+          "canvasId": 1,
+          "rendererId": 1,
+          "contextId": 1
+        },
+        "rendererCreations": 1,
+        "canvasElementsCreated": 1,
+        "activeId": "diagnostic/replacement"
+      }
+    }
+  ],
+  "chromeGpu": {
+    "gpu0": "VENDOR= 0x10de, DEVICE=0x2187 [NVIDIA GeForce GTX 1650 SUPER], SUBSYS=0x87501043, REV=161, LUID={0,88365}, DRIVER_VENDOR=NVIDIA, DRIVER_VERSION=32.0.16.1088 *ACTIVE*",
+    "gpu1": "VENDOR= 0x1414, DEVICE=0x008c [Microsoft Basic Render Driver], LUID={0,93007}, DRIVER_VENDOR=Microsoft, DRIVER_VERSION=10.0.26100.10068",
+    "glRenderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1088)",
+    "glImplementation": "(gl=egl-angle,angle=d3d11)",
+    "skiaBackend": "Graphite",
+    "displayType": "",
+    "playwrightAddedSwiftShaderFallbackFlag": true
+  },
+  "backend": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "dpr": 1
+  },
+  "rendererInitMs": 87
+}

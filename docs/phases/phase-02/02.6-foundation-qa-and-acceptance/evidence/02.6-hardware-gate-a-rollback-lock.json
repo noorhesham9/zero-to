@@ -1,0 +1,99 @@
+{
+  "environment": {
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36",
+    "backend": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "cadence": {
+      "refreshMs": 13.299999999999955,
+      "intervals": 48,
+      "p20": 13.299999999999955,
+      "p50": 13.300000000000068,
+      "hz": 75
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "calibration": [
+    {
+      "iterations": 1500,
+      "high": 13.599999994039536,
+      "ultra": 26.700000002980232
+    }
+  ],
+  "load": 1500,
+  "history": [
+    {
+      "at": 1412.2000000029802,
+      "from": "high",
+      "to": "ultra",
+      "fromScale": 0.85,
+      "toScale": 1,
+      "cause": "preference: ultra"
+    },
+    {
+      "at": 26729.60000000894,
+      "from": "ultra",
+      "to": "high",
+      "fromScale": 1,
+      "toScale": 0.85,
+      "cause": "preference: high"
+    },
+    {
+      "at": 37620.60000000894,
+      "from": "high",
+      "to": "ultra",
+      "fromScale": 0.85,
+      "toScale": 1,
+      "cause": "sustained refresh-aware headroom: p90 13.6 ms on a 13.3 ms display cadence, CPU render p90 0.2 ms ≤ 6.6 ms (continuous); trial started"
+    },
+    {
+      "at": 40660.70000000298,
+      "from": "ultra",
+      "to": "high",
+      "fromScale": 1,
+      "toScale": 0.85,
+      "cause": "trial rollback: frame time p90 26.5 ms on a 13.3 ms cadence (continuous)"
+    },
+    {
+      "at": 58396.90000000596,
+      "from": "high",
+      "to": "ultra",
+      "fromScale": 0.85,
+      "toScale": 1,
+      "cause": "sustained refresh-aware headroom: p90 13.7 ms on a 13.3 ms display cadence, CPU render p90 0.3 ms ≤ 6.6 ms (continuous); trial started"
+    },
+    {
+      "at": 60930.5,
+      "from": "ultra",
+      "to": "high",
+      "fromScale": 1,
+      "toScale": 0.85,
+      "cause": "trial rollback: frame time p90 26.7 ms on a 13.3 ms cadence (continuous)"
+    }
+  ],
+  "trialOutcomes": [
+    {
+      "at": 40660.70000000298,
+      "from": "high",
+      "to": "ultra",
+      "outcome": "rolled-back",
+      "evidenceMs": 2027,
+      "detail": "trial rollback: frame time p90 26.5 ms on a 13.3 ms cadence (continuous)"
+    },
+    {
+      "at": 60930.5,
+      "from": "high",
+      "to": "ultra",
+      "outcome": "rolled-back",
+      "evidenceMs": 1520,
+      "detail": "trial rollback: frame time p90 26.7 ms on a 13.3 ms cadence (continuous)"
+    }
+  ],
+  "lockedTiers": [
+    "ultra"
+  ]
+}

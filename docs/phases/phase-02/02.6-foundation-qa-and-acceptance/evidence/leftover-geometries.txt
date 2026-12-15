@@ -1,0 +1,5 @@
+closed, HDR never used: {"geometries":0,"textures":0,"programs":0,"services":["ktx2"]}
+HDR prepared and evicted x1: {"geometries":7,"textures":1,"programs":2,"services":["ktx2","pmrem"]}
+HDR prepared and evicted x2: {"geometries":7,"textures":1,"programs":2,"services":["ktx2","pmrem"]}
+HDR prepared and evicted x3: {"geometries":7,"textures":1,"programs":2,"services":["ktx2","pmrem"]}
+HDR prepared and evicted x4: {"geometries":7,"textures":1,"programs":2,"services":["ktx2","pmrem"]}

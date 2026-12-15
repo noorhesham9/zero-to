@@ -1,0 +1,1 @@
+mix network=off x400: renderer MB/heap MB 94.6/10.6  94.5/11.7  103.7/11.8  104.7/12.3  110.1/12.4  => 0.039 MB per iteration

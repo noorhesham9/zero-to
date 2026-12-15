@@ -1,0 +1,245 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "name": "readable DOM shell, no scene",
+      "activeScene": null,
+      "identity": null,
+      "renderer": null,
+      "memory": null
+    },
+    {
+      "step": 2,
+      "name": "every fixture ready (real progress: 4/6 without a renderer, 6/6 with it)",
+      "activeScene": "diagnostic/assets",
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "renderer": "ready",
+      "memory": {
+        "geometries": 10,
+        "textures": 5
+      },
+      "progress": "ready · 6/6 ready (0 from cache) · 128 kB of unknown size (100 %) · required ready true"
+    },
+    {
+      "step": 3,
+      "name": "composition scene active (GLB + shared KTX2 texture)",
+      "activeScene": "diagnostic/asset-composition",
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "renderer": "ready",
+      "memory": {
+        "geometries": 9,
+        "textures": 5
+      }
+    },
+    {
+      "step": 5,
+      "name": "synchronized motion kept its progress through High → Ultra",
+      "activeScene": "diagnostic/asset-composition",
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "renderer": "ready",
+      "memory": {
+        "geometries": 11,
+        "textures": 5
+      },
+      "before": 0.381508,
+      "after": 0.701374
+    },
+    {
+      "step": 7,
+      "name": "Hold to Create persists after release",
+      "activeScene": "diagnostic/asset-composition",
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "renderer": "ready",
+      "memory": {
+        "geometries": 11,
+        "textures": 5
+      }
+    },
+    {
+      "step": 11,
+      "name": "latest destination active with the latest tier and the HDR environment",
+      "activeScene": "diagnostic/assets",
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "renderer": "ready",
+      "memory": {
+        "geometries": 12,
+        "textures": 5
+      }
+    },
+    {
+      "step": 14,
+      "name": "Hold to Decode is temporary; tier changes did not affect it",
+      "activeScene": "diagnostic/asset-composition",
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "renderer": "ready",
+      "memory": {
+        "geometries": 11,
+        "textures": 5
+      }
+    },
+    {
+      "step": 16,
+      "name": "Hold to Transform restores and can be pressed again",
+      "activeScene": "diagnostic/asset-composition",
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "renderer": "ready",
+      "memory": {
+        "geometries": 11,
+        "textures": 5
+      }
+    },
+    {
+      "step": 17,
+      "name": "hybrid composition forward and backward",
+      "activeScene": "diagnostic/asset-composition",
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "renderer": "ready",
+      "memory": {
+        "geometries": 11,
+        "textures": 5
+      },
+      "mode": "hybrid"
+    },
+    {
+      "step": 19,
+      "name": "context lost: readable DOM composition"
+    },
+    {
+      "step": 20,
+      "name": "current scene restored on the same canvas and renderer",
+      "activeScene": "diagnostic/asset-composition",
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "renderer": "ready",
+      "memory": {
+        "geometries": 8,
+        "textures": 4
+      }
+    },
+    {
+      "step": 22,
+      "name": "DOM-only route: no scene, lease, timeline or hold clock left",
+      "activeScene": null,
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "renderer": "ready",
+      "memory": {
+        "geometries": 8,
+        "textures": 4
+      },
+      "retainedUnused": 7
+    },
+    {
+      "step": 23,
+      "name": "return: assets reused from the cache, no new download",
+      "activeScene": "diagnostic/asset-composition",
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "renderer": "ready",
+      "memory": {
+        "geometries": 8,
+        "textures": 4
+      },
+      "downloads": 9
+    },
+    {
+      "step": 24,
+      "name": "stable idle: no rendered frame in 1.5 s",
+      "activeScene": "diagnostic/asset-composition",
+      "identity": {
+        "canvasId": 1,
+        "rendererId": 1,
+        "contextId": 1
+      },
+      "renderer": "ready",
+      "memory": {
+        "geometries": 8,
+        "textures": 4
+      }
+    }
+  ],
+  "ledger": {
+    "kinds": {
+      "texture": {
+        "created": 3,
+        "disposed": 0,
+        "live": 3
+      },
+      "geometry": {
+        "created": 7,
+        "disposed": 3,
+        "live": 4
+      },
+      "material": {
+        "created": 7,
+        "disposed": 3,
+        "live": 4
+      },
+      "render-target": {
+        "created": 2,
+        "disposed": 1,
+        "live": 1
+      },
+      "subscription": {
+        "created": 21,
+        "disposed": 18,
+        "live": 3
+      },
+      "asset-lease": {
+        "created": 10,
+        "disposed": 9,
+        "live": 1
+      },
+      "object": {
+        "created": 3,
+        "disposed": 3,
+        "live": 0
+      }
+    },
+    "live": 16,
+    "repeatedDisposals": 1,
+    "lateRegistrations": 0,
+    "disposalErrors": 0
+  }
+}

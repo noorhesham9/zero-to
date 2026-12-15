@@ -1,0 +1,42 @@
+{
+  "environment": {
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36",
+    "backend": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "cadence": {
+      "refreshMs": 13.299999999999955,
+      "intervals": 48,
+      "p20": 13.299999999999955,
+      "p50": 13.300000000000068,
+      "hz": 75
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "rate": {
+    "displayFrames": 240,
+    "renderedFrames": 240
+  },
+  "change": {
+    "at": 8220,
+    "from": "high",
+    "to": "balanced",
+    "fromScale": 0.85,
+    "toScale": 0.65,
+    "cause": "sustained frame time p90 26.9 ms on a 13.3 ms cadence (active-demand)"
+  },
+  "history": [
+    {
+      "at": 8220,
+      "from": "high",
+      "to": "balanced",
+      "fromScale": 0.85,
+      "toScale": 0.65,
+      "cause": "sustained frame time p90 26.9 ms on a 13.3 ms cadence (active-demand)"
+    }
+  ]
+}
