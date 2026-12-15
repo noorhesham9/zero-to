@@ -33,3 +33,16 @@ export function onRenderBridge(listener: (bridge: RenderBridge | null) => void):
     listeners.delete(listener);
   };
 }
+
+// Phase 02.6 (Gate B): the motion clock. gsapRuntime registers GSAP's ticker frame counter here, so
+// the renderer can tell a sustained animation (invalidations on consecutive ticks) from sparse
+// invalidations without importing GSAP. Returns undefined while no motion runtime is loaded.
+let motionClock: (() => number) | null = null;
+
+export function setMotionClock(clock: (() => number) | null) {
+  motionClock = clock;
+}
+
+export function motionClockFrame(): number | undefined {
+  return motionClock ? motionClock() : undefined;
+}

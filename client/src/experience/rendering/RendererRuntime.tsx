@@ -22,10 +22,12 @@ import type { SceneId } from "../scenes/contracts";
 import { resourceLedger, sharedResources } from "../resources/ResourceScope";
 import { assetManager } from "../assets/assetRuntime";
 import { frameSampler, qualityController, reportRendererBackend } from "../quality/qualityRuntime";
+import { DemandStream } from "./demandStream";
+import { probeDisplayCadence, type CadenceProbeResult } from "../quality/cadenceProbe";
 import { effectivePixelRatio } from "../quality/profiles";
 import { COLOR_MANAGEMENT, DPR_RANGE, RENDERER_PARAMETERS } from "./rendererConfig";
 import type { RendererController } from "./rendererState";
-import { getRenderBridge, setRenderBridge } from "./renderBridge";
+import { getRenderBridge, motionClockFrame, setRenderBridge } from "./renderBridge";
 import {
   DIAGNOSTICS_GLOBAL,
   directorSnapshotStore,
@@ -81,6 +83,13 @@ class RuntimeSession {
   hidden = typeof document !== "undefined" && document.visibilityState === "hidden";
   reducedMotion = false;
   frameloop: FrameloopMode = "demand";
+  /** Phase 02.6: a sustained invalidation arrived since the last rendered frame (Gate B). */
+  sustainedPending = false;
+  readonly demandStream = new DemandStream();
+  /** Phase 02.6: CPU-side time of the last draw call (render submission, not GPU execution). */
+  lastDrawCpuMs: number | null = null;
+  cadenceProbe: CadenceProbeResult | null = null;
+  private cancelProbe: (() => void) | null = null;
   private restoreTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly cleanups: Array<() => void> = [];
   private size = { width: 0, height: 0 };
@@ -145,7 +154,10 @@ class RuntimeSession {
               renderCounters.lostContextDrawsSkipped += 1;
               return;
             }
+            // Phase 02.6: two timestamps per draw, no GPU synchronization (no gl.finish/readPixels).
+            const drawStart = performance.now();
             draw(scene, camera);
+            this.lastDrawCpuMs = performance.now() - drawStart;
           };
           // Phase 02.5: the Asset Manager uses this same renderer (KTX2 support detection, PMREM).
           assetManager.attachRenderer(renderer);
@@ -171,6 +183,7 @@ class RuntimeSession {
     renderCounters.rendererInitMs = Math.round(performance.now() - startedAt);
     root.render(<SceneStage session={this} />);
     this.listen();
+    this.probeCadence();
     // Phase 02.5: quality changes adjust the drawing-buffer pixel ratio of THIS renderer. Nothing is
     // recreated: no new canvas, renderer or context.
     this.cleanups.push(qualityController.subscribe(() => this.applyQuality()));
@@ -179,6 +192,16 @@ class RuntimeSession {
       invalidate: () => this.invalidate(),
       isAvailable: () => this.renderer !== null && !this.contextLost && !this.disposed,
       director: this.director,
+    });
+  }
+
+  /** Phase 02.6: one bounded display-cadence probe per renderer, while the document is visible. */
+  private probeCadence() {
+    if (this.cadenceProbe || this.cancelProbe || this.disposed || this.hidden || typeof requestAnimationFrame !== "function") return;
+    this.cancelProbe = probeDisplayCadence((result) => {
+      this.cancelProbe = null;
+      this.cadenceProbe = result;
+      frameSampler.seedCadence(result.refreshMs);
     });
   }
 
@@ -225,6 +248,10 @@ class RuntimeSession {
 
     const onVisibility = () => {
       this.hidden = document.visibilityState === "hidden";
+      if (this.hidden) {
+        this.cancelProbe?.();
+        this.cancelProbe = null;
+      } else this.probeCadence();
       frameSampler.reset("visibility");
       qualityController.interrupt();
       this.applyFrameloop();
@@ -268,6 +295,18 @@ class RuntimeSession {
 
   bindStore(getState: () => RootState) {
     this.getState = getState;
+    // Phase 02.6: scene Views invalidate through the store's invalidate (useThree). Route it through
+    // the stream detector so their motion is recognised as well; the frame request itself is R3F's.
+    const state = getState();
+    const storeInvalidate = state.invalidate as RootState["invalidate"] & { ztWrapped?: boolean };
+    if (!storeInvalidate.ztWrapped) {
+      const wrapped = ((frames?: number) => {
+        if (!this.contextLost && !this.disposed) this.noteInvalidation();
+        storeInvalidate(frames);
+      }) as RootState["invalidate"] & { ztWrapped?: boolean };
+      wrapped.ztWrapped = true;
+      state.set({ invalidate: wrapped });
+    }
     this.applyQuality();
     this.applyFrameloop();
     this.invalidate();
@@ -312,9 +351,15 @@ class RuntimeSession {
     if (mode !== "never") this.invalidate();
   }
 
+  /** Every invalidation (session and scene Views) passes here: is it part of a sustained stream? */
+  noteInvalidation() {
+    if (this.demandStream.note(motionClockFrame(), performance.now())) this.sustainedPending = true;
+  }
+
   invalidate() {
     if (this.contextLost || this.disposed || !this.getState) return;
     renderCounters.invalidations += 1;
+    this.noteInvalidation();
     invalidateRoots(this.getState());
   }
 
@@ -330,6 +375,8 @@ class RuntimeSession {
     if (getRenderBridge()?.director === this.director) setRenderBridge(null);
     if (this.renderer) assetManager.detachRenderer(this.renderer);
     this.clearRestoreTimer();
+    this.cancelProbe?.();
+    this.cancelProbe = null;
     this.director.shutdown();
     directorSnapshotStore.set(this.director.getSnapshot());
     for (const cleanup of this.cleanups.splice(0)) cleanup();
@@ -356,8 +403,20 @@ function SceneStage({ session }: { session: RuntimeSession }) {
 
   useFrame((state, delta) => {
     renderCounters.frames += 1;
-    // Phase 02.5: frame-time samples come from this one loop, only while it runs continuously.
-    if (session.frameloop === "always") frameSampler.frame(performance.now());
+    // Phase 02.5: frame-time samples come from this one loop. Phase 02.6 (Gate B): also from a
+    // demand-rendered scene while the motion clock requests frames on consecutive ticks; any other
+    // demand frame (isolated or sparse invalidation) pauses sampling, so idle time is never a sample.
+    const sustained = session.sustainedPending;
+    session.sustainedPending = false;
+    if (session.frameloop === "always") frameSampler.frame(performance.now(), { source: "continuous", cpuMs: session.lastDrawCpuMs ?? undefined });
+    else if (sustained) {
+      renderCounters.activeDemandFrames += 1;
+      frameSampler.frame(performance.now(), { source: "active-demand", cpuMs: session.lastDrawCpuMs ?? undefined });
+      // Keep R3F's demand loop alive for the next display frame (see demandStream.ts). Called inside
+      // useFrame, R3F's own invalidate requests exactly one more frame; it bypasses the detector.
+      invalidateRoots(state);
+      renderCounters.demandKeepAlives += 1;
+    } else frameSampler.pause("demand-idle");
     const active = director.getActive();
     active?.prepared.update?.({ delta, elapsed: state.clock.elapsedTime, invalidate: () => session.invalidate() });
   });
@@ -460,6 +519,17 @@ function installDiagnostics(session: RuntimeSession): void {
               renderer: String(debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)),
             }
           : null,
+        cadenceProbe: session.cadenceProbe ? { ...session.cadenceProbe } : null,
+        lastDrawCpuMs: session.lastDrawCpuMs,
+        sampler: {
+          frames: frameSampler.stats.frames,
+          accepted: frameSampler.stats.accepted,
+          pauses: frameSampler.stats.pauses,
+          acceptedBySource: { ...frameSampler.stats.acceptedBySource },
+          resets: { ...frameSampler.stats.resets },
+          cadenceMs: frameSampler.cadenceMs,
+          lastWindow: frameSampler.lastWindow,
+        },
       };
     },
     events: () => lifecycleLog.slice(),

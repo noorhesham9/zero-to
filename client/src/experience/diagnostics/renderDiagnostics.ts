@@ -28,6 +28,10 @@ export interface RenderCounters {
   qualityApplications: number;
   /** Phase 02.5: draws skipped because the context was already lost (before its event). */
   lostContextDrawsSkipped: number;
+  /** Phase 02.6: demand-rendered frames sampled as part of a sustained motion stream. */
+  activeDemandFrames: number;
+  /** Phase 02.6: frames requested from inside a sustained demand frame (loop keep-alive). */
+  demandKeepAlives: number;
 }
 
 export const renderCounters: RenderCounters = {
@@ -41,6 +45,8 @@ export const renderCounters: RenderCounters = {
   lastActivationMs: null,
   qualityApplications: 0,
   lostContextDrawsSkipped: 0,
+  activeDemandFrames: 0,
+  demandKeepAlives: 0,
 };
 
 /** Bounded lifecycle event log (most recent last). */
@@ -73,6 +79,11 @@ export interface RenderSnapshot {
   sharedResources: number;
   contextLost: boolean | null;
   backend: { version: string; renderer: string } | null;
+  /** Phase 02.6: bounded display-cadence probe result and the last CPU-side draw time. */
+  cadenceProbe: { refreshMs: number; intervals: number; p20: number; p50: number; hz: number } | null;
+  lastDrawCpuMs: number | null;
+  /** Phase 02.6: frame sampler state (Gate B), readable from every lab. */
+  sampler: { frames: number; accepted: number; pauses: number; acceptedBySource: Record<string, number>; resets: Record<string, number>; cadenceMs: number | null; lastWindow: unknown };
 }
 
 export interface RenderDiagnosticsApi {
