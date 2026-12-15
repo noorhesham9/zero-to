@@ -1,0 +1,3 @@
+# Phase 02.5: diagnostic fixtures are byte-exact (sizes and SHA-256 in manifest.json).
+# Never convert line endings, even in the JSON-based .gltf files.
+* binary

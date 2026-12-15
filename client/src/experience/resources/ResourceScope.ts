@@ -28,6 +28,8 @@ export type ResourceKind =
   | "listener"
   | "subscription"
   | "timer"
+  /** Phase 02.5: a scene's lease on a managed asset (released with the scene's scope). */
+  | "asset-lease"
   | "other";
 
 interface KindCounters {

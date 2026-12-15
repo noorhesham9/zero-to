@@ -1,0 +1,87 @@
+{
+  "label": "TECHNICAL ASSET AND QUALITY PROTOTYPES — NOT APPROVED FINAL V3 ART DIRECTION",
+  "generator": "zero-to scripts/generate-diagnostic-assets.mjs (Phase 02.5)",
+  "provenance": "Original files generated from code in this repository. No third-party models, textures, images or HDR data.",
+  "licence": "Project-owned diagnostic fixtures (ZERO-TO); not for publication as creative material.",
+  "owner": "ZERO-TO project",
+  "reviewStatus": "diagnostic",
+  "files": {
+    "environments/invalid.hdr": {
+      "bytes": 33,
+      "sha256": "b01e8ca13f17b62a19549faedde4427759844ccb564098129ab4e3427bad4bcc"
+    },
+    "environments/studio.hdr": {
+      "bytes": 8314,
+      "sha256": "c24e949211839ae86dc1c1991010ff4cbeaceaf27c9ff69b0db40ee666ffc7c8",
+      "format": "Radiance RGBE, flat scanlines, equirectangular",
+      "width": 64,
+      "height": 32,
+      "peakValue": 18.76
+    },
+    "models/invalid.glb": {
+      "bytes": 64,
+      "sha256": "53fc97211bf58d92e154d623ca54a41cba2495979243d6af9f2790707a18c836"
+    },
+    "models/marker-balanced.glb": {
+      "bytes": 8340,
+      "sha256": "71e12fd8f94e3f7f81ae9fab1a63c309639b45193c1a095cc0f4012bcf5ba88d",
+      "triangles": 320,
+      "vertices": 162
+    },
+    "models/marker-external-albedo.png": {
+      "bytes": 607,
+      "sha256": "531cf9458cddcbe934742047b36d18b4332b6f4d34622d890f24af99977d0611"
+    },
+    "models/marker-external.bin": {
+      "bytes": 840,
+      "sha256": "00ee458e6867ed768b0b097e6beb7915f2752708cfbf236362771d5b06dd63f8"
+    },
+    "models/marker-external.gltf": {
+      "bytes": 1906,
+      "sha256": "5a45e5b0df743c56c687003b41b6d9e473aed168b495ac463e0954d26477f308",
+      "triangles": 12,
+      "vertices": 24,
+      "externalResources": [
+        "marker-external.bin",
+        "marker-external-albedo.png"
+      ]
+    },
+    "models/marker-high.glb": {
+      "bytes": 29452,
+      "sha256": "a66c45c83019b022b2717b371cf59bd13678d73671921a1b5938343af44745c1",
+      "triangles": 1280,
+      "vertices": 642
+    },
+    "models/marker-poster.png": {
+      "bytes": 4177,
+      "sha256": "61b24d0532a076d2b8776505d2d7ec97585a7b005bb55c6ad24063144b7a3ad7"
+    },
+    "models/marker-ultra.glb": {
+      "bytes": 113944,
+      "sha256": "c9ec206c56565db200cacd6c9e933f2c434f641e4849e010158cc8b9a4fbf01c",
+      "triangles": 5120,
+      "vertices": 2562
+    },
+    "models/missing-dependency.gltf": {
+      "bytes": 1863,
+      "sha256": "72cfd41fb589a959562c8654477c73ce0afe783de1f56c7636c015cd33a9034d"
+    },
+    "textures/corrupted.ktx2": {
+      "bytes": 3513,
+      "sha256": "08066d0df77688ef018b33627d8f62ae2780d8347834cc89042c2bad407b8b34"
+    },
+    "textures/pattern.ktx2": {
+      "bytes": 5856,
+      "sha256": "a05b11f432188d3956b1d060f8704b0f3983db4ecfa383339478c3e7fc3b91d1",
+      "format": "KTX2 / Basis Universal UASTC 4x4, no supercompression",
+      "width": 64,
+      "height": 64,
+      "levels": 7,
+      "colourSpace": "sRGB (DFD transfer function 2)"
+    },
+    "textures/pattern.png": {
+      "bytes": 235,
+      "sha256": "4770ba90b4dc5a44abf59915d8a2acf4b1471dd4a1abcfe564f498b49efa487e"
+    }
+  }
+}

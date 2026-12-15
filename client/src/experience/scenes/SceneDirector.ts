@@ -34,6 +34,8 @@
 import { ResourceScope, SharedResourceRegistry, resourceLedger, sharedResources, type ResourceLedger } from "../resources/ResourceScope";
 import type { PreparedScene, SceneDefinition, SceneExitReason, SceneId } from "./contracts";
 import { UnknownSceneError, type SceneRegistry } from "./SceneRegistry";
+import type { AssetManager } from "../assets/AssetManager";
+import type { QualityTier } from "../quality/profiles";
 
 export type DirectorStatus =
   | "idle"
@@ -130,6 +132,10 @@ export interface SceneDirectorOptions {
   shared?: SharedResourceRegistry;
   /** Lifecycle events, for diagnostics. Must not throw. */
   onEvent?: (event: DirectorEvent) => void;
+  /** Phase 02.5: Asset Manager given to scene preparation (leases bound to the request scope). */
+  assets?: AssetManager;
+  /** Phase 02.5: current effective quality tier. */
+  qualityTier?: () => QualityTier;
 }
 
 interface PendingRequest {
@@ -165,12 +171,16 @@ export class SceneDirector {
   private readonly ledger: ResourceLedger;
   private readonly shared: SharedResourceRegistry;
   private readonly onEvent?: (event: DirectorEvent) => void;
+  private readonly assets?: AssetManager;
+  private readonly qualityTier: () => QualityTier;
 
   constructor(options: SceneDirectorOptions) {
     this.registry = options.registry;
     this.hooks = options.hooks ?? {};
     this.ledger = options.ledger ?? resourceLedger;
     this.shared = options.shared ?? sharedResources;
+    this.assets = options.assets;
+    this.qualityTier = options.qualityTier ?? (() => "high");
     this.onEvent = options.onEvent;
     this.snapshot = this.buildSnapshot();
   }
@@ -347,6 +357,8 @@ export class SceneDirector {
         resources: pending.scope,
         shared: this.shared,
         reducedMotion: this.hooks.isReducedMotion?.() ?? false,
+        assets: this.assets?.forScope(pending.scope, pending.controller.signal, this.qualityTier),
+        qualityTier: this.qualityTier(),
       });
       this.log("prepare-end", id, undefined, token);
       if (!this.isCurrent(pending)) {

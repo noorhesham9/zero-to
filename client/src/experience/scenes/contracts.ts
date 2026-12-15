@@ -18,6 +18,8 @@
 
 import type { ComponentType } from "react";
 import type { ResourceScope, SharedResourceRegistry } from "../resources/ResourceScope";
+import type { SceneAssets } from "../assets/AssetManager";
+import type { QualityTier } from "../quality/profiles";
 
 /** Stable internal scene identifier, independent of marketing titles. */
 export type SceneId = string;
@@ -60,6 +62,13 @@ export interface ScenePreparationContext {
   shared: SharedResourceRegistry;
   /** True when the user asked for reduced motion; scenes must then provide a static composition. */
   reducedMotion: boolean;
+  /**
+   * Phase 02.5: managed assets. Every lease is released with `resources` (exit, cancellation,
+   * failure, late result, context loss). Absent when the director runs without an Asset Manager.
+   */
+  assets?: SceneAssets;
+  /** Phase 02.5: effective quality tier when preparation started (variants follow it). */
+  qualityTier?: QualityTier;
 }
 
 export interface SceneActivationContext {
