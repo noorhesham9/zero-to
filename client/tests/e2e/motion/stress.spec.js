@@ -1,5 +1,5 @@
 import { test, expect } from "../fixtures.js";
-import { gotoMotion, lab, motionNavigate, renderSnapshot, stats, waitMotionIdle, waitScene } from "./motionHelpers.js";
+import { gotoMotion, holdToFull, lab, motionNavigate, renderSnapshot, stats, waitMotionIdle, waitScene } from "./motionHelpers.js";
 import { writeEvidence } from "../rendering/renderHelpers.js";
 
 // Phase 02.4 — motion and interaction stress (diagnostic foundation, not an endurance certificate).
@@ -74,10 +74,10 @@ test("motion, hold, scroll and scene-replacement stress returns to the reference
     for (let i = 0; i < 20; i += 1) {
       await control.focus();
       await page.keyboard.down("Enter");
-      await page.waitForTimeout(190);
+      await holdToFull(page, mode); // frame-driven charge: see holdToFull (Phase 02.6 Gate E)
       await page.keyboard.up("Enter");
       if (mode === "create") {
-        expect(await lab(page, "hold-create", "state")).toBe("completed");
+        expect(await lab(page, "hold-create", "state")).toBe("completed"); // persists after release
         await lab(page, "hold-create", "reset");
       }
       await expect.poll(() => lab(page, `hold-${mode}`, "state")).toBe("idle");

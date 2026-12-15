@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { gsap } from "gsap";
 import { MotionScope, motionRegistry } from "../../src/experience/motion/MotionScope";
 import { ProgressValue } from "../../src/experience/motion/progress";
 import { MotionOwnership, MOTION_PRIORITY } from "../../src/experience/motion/ownership";
@@ -265,5 +266,42 @@ describe("hybrid composition geometry", () => {
     expect(progress.listenerCount).toBe(0);
     expect(listeners.size).toBe(0);
     vi.unstubAllGlobals();
+  });
+});
+
+describe("long-lived motion scopes (Phase 02.6)", () => {
+  it("finished and killed animations leave nothing behind in the scope's GSAP context", () => {
+    const scope = new MotionScope("test:long-lived");
+    const context = (scope as unknown as { context: { data: unknown[] } }).context;
+    const progress = new ProgressValue(0, "test:progress");
+    for (let index = 0; index < 50; index += 1) {
+      const handle = scope.drive(progress, { from: 0, to: 1, duration: 0.2 })!;
+      if (index % 2) handle.seek(1);
+      handle.kill();
+    }
+    expect(scope.timelineCount).toBe(0);
+    expect(context.data).toHaveLength(0);
+    // Motion created through add() is still owned by the context and cleaned up with the scope.
+    const target = { x: 0 };
+    const tween = scope.add(() => gsap.to(target, { x: 1, duration: 1 }))!;
+    expect(context.data).toHaveLength(1);
+    const running = scope.drive(progress, { from: 0, to: 1, duration: 1 })!;
+    scope.dispose();
+    expect(running.killed).toBe(true);
+    expect(running.timeline.isActive()).toBe(false);
+    expect(tween.isActive()).toBe(false);
+  });
+
+  it("a scope that drives inside another GSAP context does not add its animation there", () => {
+    const outer = gsap.context(() => {});
+    const scope = new MotionScope("test:nested");
+    outer.add(() => {
+      scope.drive(new ProgressValue(0, "test:nested"), { duration: 1 });
+    });
+    expect((outer as unknown as { data: unknown[] }).data).toHaveLength(0);
+    outer.revert();
+    expect(scope.timelineCount).toBe(1); // only its own scope may end it
+    scope.dispose();
+    expect(scope.timelineCount).toBe(0);
   });
 });

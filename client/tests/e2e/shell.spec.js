@@ -169,8 +169,8 @@ test("footer keeps the verified social links, opening in a new tab", async ({ pa
 });
 
 test("doubling the root text size keeps every route readable without horizontal overflow", async ({ page, isMobile }) => {
-  test.skip(isMobile, "Runs once, in the desktop project, at two viewport sizes.");
-  for (const [width, height] of [[390, 844], [1280, 800]]) {
+  test.skip(isMobile, "Runs once, in the desktop project, at five viewport sizes.");
+  for (const [width, height] of [[320, 800], [360, 800], [390, 844], [768, 1024], [1280, 800]]) {
     await page.setViewportSize({ width, height });
     for (const path of ["/", "/work", "/work/monstel", "/missing"]) {
       await page.goto(path);

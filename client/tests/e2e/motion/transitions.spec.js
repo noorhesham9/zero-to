@@ -31,9 +31,18 @@ test.describe("technical transitions", () => {
     await fixtures(page, "gate", "prepare", "diagnostic/replacement");
     await motionNavigate(page, "transition-b");
     await expect.poll(() => fixtures(page, "reached", "prepare", "diagnostic/replacement")).toBe(true);
+    // The transition lasts 0.9 s: the newer navigation is issued in the page while it runs, because a round
+    // trip to the test process can take longer than that on a loaded machine.
+    await page.evaluate(() => {
+      const links = [...document.querySelectorAll('nav[aria-label="Motion labs"] a')];
+      const tick = () => {
+        const transition = window.__ZERO_TO_RENDERING__.snapshot().director.transition;
+        if (transition?.phase === "out" && transition.toId === "diagnostic/controlled") links.find((link) => link.textContent.trim() === "transition-a").click();
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
     await motionNavigate(page, "transition-c");
-    await expect.poll(async () => (await renderSnapshot(page)).director.transition?.toId ?? null).toBe("diagnostic/controlled");
-    await motionNavigate(page, "transition-a");
     await waitScene(page, "diagnostic/geometry");
     await fixtures(page, "release", "prepare", "diagnostic/replacement");
     await expect.poll(async () => (await events(page)).some((e) => e.type === "discard-late" && e.sceneId === "diagnostic/replacement")).toBe(true);

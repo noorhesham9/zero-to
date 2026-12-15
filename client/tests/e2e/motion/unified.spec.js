@@ -94,10 +94,27 @@ test("the demand renderer renders while 3D motion runs and is idle after it comp
   expect(await renderFrames(page)).toBe(beforeIdle); // idle before
   await lab(page, "unified", "seek", 0);
   const start = await renderFrames(page);
+  // Display frames on which the motion advanced, counted in the page: how many fit into ~1.2 s depends on
+  // the machine, but each of them must be rendered.
+  await page.evaluate(() => {
+    const api = window.__ZERO_TO_MOTION__.labs.unified;
+    let last = api.value();
+    window.__advanced = 0;
+    const tick = () => {
+      const value = api.value();
+      if (value !== last) window.__advanced += 1;
+      last = value;
+      if (value < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
   await lab(page, "unified", "play");
-  await expect.poll(() => lab(page, "unified", "value"), { timeout: 5000 }).toBe(1);
+  await expect.poll(() => lab(page, "unified", "value"), { timeout: 10_000 }).toBe(1);
   const during = (await renderFrames(page)) - start;
-  expect(during).toBeGreaterThan(20); // ~1.2 s of 3D motion
+  const advanced = await page.evaluate(() => window.__advanced);
+  test.info().annotations.push({ type: "frames", description: `${during} rendered, ${advanced} display frames with motion` });
+  expect(advanced).toBeGreaterThan(3);
+  expect(during).toBeGreaterThanOrEqual(advanced - 2);
   await page.waitForTimeout(200);
   const after = await renderFrames(page);
   await page.waitForTimeout(1000);

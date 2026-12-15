@@ -26,6 +26,31 @@ export async function motionNavigate(page, slug) {
   await page.getByRole("navigation", { name: "Motion labs" }).getByRole("link", { name: slug, exact: true }).click();
 }
 
+/**
+ * Keep holding until the machine reports full progress (create: "completed", others: "active").
+ * Phase 02.6 Gate E: a hold advances on delivered frames (at most 100 ms per frame), so a busy machine
+ * needs more wall time than the charge. Waiting a fixed time tests the machine's load, not the hold.
+ * Callers still assert completions, so an extra, missing or early completion fails the test.
+ */
+export async function holdToFull(page, mode, timeout = 20_000) {
+  await expect
+    .poll(() => lab(page, `hold-${mode}`, "state"), { timeout, intervals: [20, 50, 100], message: `hold-${mode} reaches full progress` })
+    .toBe(mode === "create" ? "completed" : "active");
+  expect(await lab(page, `hold-${mode}`, "progress")).toBe(1);
+}
+
+/** Start-up work (first frames, resize, fonts) is over: no new rendered frame in 600 ms. */
+export async function waitRenderIdle(page, timeout = 20_000) {
+  const frames = () => page.evaluate(() => window.__ZERO_TO_RENDERING__.snapshot().counters.frames);
+  let last = -1;
+  await expect.poll(async () => {
+    const now = await frames();
+    const idle = now === last;
+    last = now;
+    return idle;
+  }, { timeout, intervals: [600], message: "the demand renderer is idle" }).toBe(true);
+}
+
 export async function waitMotionIdle(page, timeout = 10_000) {
   await expect.poll(async () => (await stats(page)).activeTimelines, { timeout, message: "no active timelines" }).toBe(0);
 }

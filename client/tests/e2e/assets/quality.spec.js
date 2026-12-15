@@ -57,18 +57,24 @@ test("sustained REAL slow frames downgrade automatically and cooldown prevents a
   await assets(page, "setGpuLoad", 900);
   await expect.poll(async () => (await quality(page, "snapshot")).effectiveTier, { timeout: 30_000, intervals: [500] }).toBe("lite");
   const downgraded = await quality(page, "snapshot");
-  const change = downgraded.history.at(-1);
+  // Frames stay slow, so a later render-scale step inside Lite may already follow the tier change.
+  const change = downgraded.history.find((item) => item.to === "lite");
   expect(change).toMatchObject({ from: "balanced", to: "lite" });
   expect(change.cause).toMatch(/sustained frame time p90/);
   expect(change.cause).not.toMatch(/synthetic/);
   expect(downgraded.cooldownUntil).toBeGreaterThan(change.at);
-  await expect.poll(async () => (await renderSnapshot(page)).canvas.dpr).toBe(0.5);
+  // The drawing buffer follows the applied scale: 0.5 for Lite, less after a step inside Lite.
+  await expect.poll(async () => (await renderSnapshot(page)).canvas.dpr - (await quality(page, "snapshot")).renderScale).toBeCloseTo(0, 5);
+  expect((await renderSnapshot(page)).canvas.dpr).toBeLessThanOrEqual(0.5);
   await evidenceShot(page, "16a-real-downgrade-to-lite.jpg");
   // While the cooldown runs no further change happens even though frames stay slow. (Checked
   // against the recorded times, not against how long this test took to look.)
   await page.waitForTimeout(Math.max(0, downgraded.cooldownUntil - change.at) + 500);
   const afterCooldownWindow = await quality(page, "snapshot");
-  expect(afterCooldownWindow.history.filter((item) => item.at > change.at && item.at < downgraded.cooldownUntil)).toEqual([]);
+  const cooldownMs = downgraded.cooldownUntil - downgraded.history.at(-1).at;
+  expect(cooldownMs).toBeCloseTo(4000, -2); // 4 s; the two times are read one after the other
+  const changes = afterCooldownWindow.history.filter((item) => item.at >= change.at);
+  for (let index = 1; index < changes.length; index += 1) expect(changes[index].at - changes[index - 1].at).toBeGreaterThanOrEqual(cooldownMs - 1);
   await assets(page, "setGpuLoad", 0);
   await writeEvidence("quality-real-downgrade.json", { initial: { effectiveTier: initial.effectiveTier }, history: afterCooldownWindow.history, sampler: afterCooldownWindow.sampler });
 });

@@ -18,6 +18,7 @@ export const CONTACT_ENDPOINT = "https://zero-to.vercel.app/Api/v1/sendMessage";
 // run with the manual Ultra preference: render scale 1 and the device ratio capped at 2, which is
 // exactly the accepted Phase 02.3 policy. Their assertions are unchanged. Quality-driven pixel
 // ratios are covered by the asset and quality suites (tests/e2e/assets/).
+const PAGE_ICON = "/Zero-To-logoWhite.svg"; // index.html, <link rel="icon">
 const QUALITY_PREFERENCE_KEY = "zero-to.experience.quality.v1";
 const PINNED_ULTRA = /[\\/](rendering|motion)[\\/]|hardware-(gpu|composition)\.smoke\.js$/;
 
@@ -36,6 +37,7 @@ export const test = base.extend({
       const blocked = [];
       const failed = [];
       const pageErrors = [];
+      const icon = { loaded: false, cancelled: [] };
 
       await page.route("**/*", (route) => {
         const url = route.request().url();
@@ -47,11 +49,20 @@ export const test = base.extend({
       page.on("response", (response) => {
         if (response.url().startsWith(origin) && response.status() >= 400) failed.push(`${response.status()} ${response.url()}`);
       });
+      page.on("requestfinished", (request) => {
+        if (request.url() === origin + PAGE_ICON && request.resourceType() === "other") icon.loaded = true;
+      });
       page.on("requestfailed", (request) => {
         const url = request.url();
         // The browser cancels media and image requests it no longer needs: video range requests
         // when the showreel closes, and in-flight artwork when a client-side navigation leaves the
         // page (net::ERR_ABORTED). Those cancellations are not failures; anything else is.
+        // The same holds for the page icon (resource type "other"), but only if it loaded at another
+        // moment of the same test: an icon that never loads is still reported below.
+        if (url === origin + PAGE_ICON && request.resourceType() === "other" && request.failure()?.errorText === "net::ERR_ABORTED") {
+          icon.cancelled.push(`failed ${url} net::ERR_ABORTED`);
+          return;
+        }
         const cancelled = request.failure()?.errorText === "net::ERR_ABORTED" && ["image", "media"].includes(request.resourceType());
         if (url.startsWith(origin) && !url.endsWith(".mp4") && !cancelled) failed.push(`failed ${url} ${request.failure()?.errorText}`);
       });
@@ -59,6 +70,7 @@ export const test = base.extend({
       const state = { blocked, failed, pageErrors };
       await use(state);
 
+      if (!icon.loaded) failed.push(...icon.cancelled);
       expect(blocked, "unexpected external requests").toEqual([]);
       expect(failed, "failed local requests").toEqual([]);
       expect(pageErrors, "uncaught page errors").toEqual([]);

@@ -4,8 +4,10 @@ import { AssetRegistry } from "../../src/experience/assets/AssetRegistry";
 import { AssetQueue } from "../../src/experience/assets/AssetQueue";
 import { ProgressGroup } from "../../src/experience/assets/progress";
 import { VariantSlot } from "../../src/experience/assets/VariantSlot";
+import { bindSlotToQuality } from "../../src/experience/quality/bindSlotToQuality";
 import { ResourceLedger, ResourceScope } from "../../src/experience/resources/ResourceScope";
 import type { ModelAssetDefinition } from "../../src/experience/assets/contracts";
+import { assetSceneInfo, labVariantSlots, registerLabSlot, sceneInfoPublisher, updateSceneInfo, type AssetSceneInfo } from "../../src/experience/diagnostics/assetLabState";
 
 const provenance = { source: "unit test", licence: "project-owned", owner: "ZERO-TO", reviewStatus: "diagnostic" as const };
 const def = (id: string, extra: Partial<ModelAssetDefinition> = {}): ModelAssetDefinition => ({
@@ -344,6 +346,25 @@ describe("Asset Manager — failure, fallback, retry and GPU generation", () => 
     expect(manager.counters.rebuilds).toBe(1);
     expect(network.calls).toHaveLength(1);
   });
+
+  it("detaches the lost context's GPU side of cached assets without changing ownership (Phase 02.6 Gate D)", async () => {
+    const { manager, ledger } = setup([def("diag/cached")]);
+    manager.attachRenderer({ name: "fake renderer" });
+    const handle = manager.acquire("diag/cached", { consumer: "scene" });
+    const value = (await handle.ready) as unknown as { geometry: FakeResource; material: FakeResource };
+    const live = ledger.snapshot();
+    manager.contextLost();
+    // three.js removes its per-context listeners in response to dispose(); the asset stays owned.
+    expect([value.geometry.disposed, value.material.disposed]).toEqual([1, 1]);
+    expect(ledger.snapshot()).toEqual(live);
+    manager.contextRestored();
+    expect(network.calls).toHaveLength(1);
+    handle.release();
+    manager.evictUnused();
+    expect([value.geometry.disposed, value.material.disposed]).toEqual([2, 2]); // the one real disposal
+    expect(ledger.repeatedDisposals).toBe(0);
+    expect(ledger.snapshot().live).toBe(0);
+  });
 });
 
 describe("Truthful progress", () => {
@@ -424,5 +445,169 @@ describe("Variant slot (atomic quality swap)", () => {
     expect(slot.stats.superseded).toBe(1);
     expect(network.aborted).toEqual(["/a/diag/m-ultra.bin"]);
     expect(slot.stats.maxCoexisting).toBeLessThanOrEqual(3);
+  });
+});
+
+describe("bindSlotToQuality (Phase 02.6 Gate C)", () => {
+  it("follows tier changes made while the first variant is still loading; the latest one wins", async () => {
+    const { manager, ledger } = setup([def("diag/bound")]);
+    network.routes.set("/a/diag/bound-high.bin", { hold: true });
+    let tier = "high";
+    const listeners = new Set<() => void>();
+    const source = {
+      getSnapshot: () => ({ profile: { assetTier: tier } }),
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+    } as unknown as Parameters<typeof bindSlotToQuality>[2];
+    const slot = new VariantSlot<unknown>(manager, "diag/bound", { consumer: "scene" });
+    const scope = new ResourceScope("scene", ledger);
+    scope.onDispose(() => slot.dispose(), "subscription");
+    const bound = bindSlotToQuality(slot, scope, source);
+    await flush();
+    tier = "ultra";
+    for (const listener of listeners) listener();
+    await expect(bound).resolves.toMatchObject({ variantId: "ultra" });
+    expect(slot.stats).toMatchObject({ superseded: 1, swaps: 1 });
+    expect(slot.leaseCount()).toBe(1);
+    scope.dispose();
+    expect(listeners.size).toBe(0);
+    expect(slot.leaseCount()).toBe(0);
+  });
+});
+
+describe("diagnostic scene info (Phase 02.6)", () => {
+  const info = (scene: string): AssetSceneInfo => ({
+    scene, markerVariant: null, markerKind: null, markerTriangles: null, patternAsset: null, patternFormat: null,
+    environment: "none", environmentGeneration: null, instances: 0, commits: 0,
+  });
+
+  it("a cancelled preparation never overwrites the scene on screen; an older exit never clears a newer instance", () => {
+    const first = sceneInfoPublisher(info("assets"));
+    first.enter();
+    updateSceneInfo({ markerVariant: "balanced" });
+    sceneInfoPublisher(info("assets")); // prepared late, never entered
+    expect(assetSceneInfo.get()?.markerVariant).toBe("balanced");
+    const next = sceneInfoPublisher(info("assets"));
+    next.enter(); // the director enters the new scene before it retires the previous one
+    updateSceneInfo({ markerVariant: "high" });
+    first.exit();
+    expect(assetSceneInfo.get()?.markerVariant).toBe("high");
+    next.exit();
+    expect(assetSceneInfo.get()).toBeNull();
+
+    const slot = { stats: {}, leaseCount: () => 1 };
+    const older = registerLabSlot("assets", { stats: {}, leaseCount: () => 0 });
+    const newer = registerLabSlot("assets", slot);
+    older();
+    expect(labVariantSlots.get("assets")).toBe(slot);
+    newer();
+    expect(labVariantSlots.has("assets")).toBe(false);
+  });
+});
+
+describe("bounded waiting for stalled requests (Phase 02.6)", () => {
+  const until = async (check: () => boolean) => {
+    for (let index = 0; index < 200 && !check(); index += 1) await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(check()).toBe(true);
+  };
+  const code = (promise: Promise<unknown>) => promise.then(() => "ready", (error: { code?: string }) => error.code);
+
+  it("a required asset that never answers fails with a timeout; its transfer stops and nothing is left", async () => {
+    const { manager, ledger } = setup([def("stalled")]);
+    network.routes.set("/a/stalled-high.bin", { size: 100, hold: true });
+    manager.attachRenderer({});
+    const handle = manager.acquire("stalled", { consumer: "scene", timeout: { stallMs: 200 } });
+    expect(await code(handle.ready)).toBe("timeout");
+    expect(handle.progress().stage).toBe("failed");
+    expect(network.aborted).toContain("/a/stalled-high.bin");
+    handle.release();
+    await flush();
+    const snapshot = manager.snapshot();
+    expect(snapshot.entries).toEqual([]);
+    expect(snapshot.queue).toMatchObject({ running: 0, waiting: 0 });
+    expect(ledger.snapshot().repeatedDisposals).toBe(0);
+    expect(manager.counters.timeouts).toBe(1);
+    // Not cached as a failure: the next request starts again.
+    network.routes.set("/a/stalled-high.bin", { size: 100 });
+    expect(await code(manager.acquire("stalled", { consumer: "scene" }).ready)).toBe("ready");
+  });
+
+  it("only the impatient consumer gives up; the shared transfer continues for the other one", async () => {
+    const { manager } = setup([def("shared")]);
+    network.routes.set("/a/shared-high.bin", { size: 100, hold: true });
+    manager.attachRenderer({});
+    const patient = manager.acquire("shared", { consumer: "patient" });
+    const impatient = manager.acquire("shared", { consumer: "impatient", timeout: { stallMs: 200 } });
+    expect(await code(impatient.ready)).toBe("timeout");
+    impatient.release(); // must not take the other consumer's lease
+    expect(network.aborted).not.toContain("/a/shared-high.bin");
+    expect(manager.snapshot().entries[0]).toMatchObject({ refs: 1 });
+    network.holds.get("/a/shared-high.bin")!();
+    expect(await code(patient.ready)).toBe("ready");
+  });
+
+  it("uses the declared fallback; a late decode result is disposed", async () => {
+    const { manager } = setup([def("slow", { fallback: "spare" }), def("spare")]);
+    holdDecode("slow");
+    manager.attachRenderer({});
+    const handle = manager.acquire<{ id: string }>("slow", { consumer: "scene", timeout: { stallMs: 200 } });
+    expect((await handle.ready).id).toBe("spare");
+    decodeGates.get("slow")!.release();
+    await until(() => manager.counters.lateResultsDisposed === 1);
+    expect(manager.snapshot().entries.map((entry) => entry.id)).toEqual(["spare"]);
+  });
+
+  it("does not count a paused queue or a missing renderer, but limits the total wait", async () => {
+    const { manager } = setup([def("patience"), def("total")]);
+    network.routes.set("/a/patience-high.bin", { size: 100, hold: true });
+    manager.attachRenderer({});
+    const handle = manager.acquire("patience", { consumer: "scene", timeout: { stallMs: 200 } });
+    await flush();
+    manager.contextLost();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(handle.progress().stage).not.toBe("failed");
+    manager.attachRenderer({});
+    expect(await code(handle.ready)).toBe("timeout");
+    network.routes.set("/a/total-high.bin", { size: 100, hold: true });
+    expect(await code(manager.acquire("total", { consumer: "scene", timeout: { stallMs: 60_000, totalMs: 1500 } }).ready)).toBe("timeout");
+  });
+});
+
+describe("cancel and request again at once (Phase 02.6)", () => {
+  it("the cancelled load never removes the newer entry of the same asset: it stays cached and can be evicted", async () => {
+    const { manager, ledger } = setup([def("again")]);
+    network.routes.set("/a/again-high.bin", { size: 100, hold: true });
+    manager.attachRenderer({});
+    const first = manager.acquire("again", { consumer: "scene:1" });
+    first.ready.catch(() => {});
+    await flush();
+    first.release(); // context loss: the transfer is aborted …
+    network.routes.set("/a/again-high.bin", { size: 100 });
+    const second = manager.acquire("again", { consumer: "scene:2" }); // … and requested again in the same task
+    await second.ready;
+    await flush();
+    expect(manager.snapshot().entries).toHaveLength(1);
+    second.release();
+    manager.evictUnused();
+    const { kinds } = ledger.snapshot();
+    expect([kinds.geometry.live, kinds.material.live]).toEqual([0, 0]);
+    const { entriesCreated, entriesDisposed, cancelledTransfers } = manager.counters;
+    expect(entriesCreated).toBe(entriesDisposed + cancelledTransfers);
+  });
+
+  it("a resource tracked after its load ended is disposed at once", async () => {
+    const { manager, ledger } = setup([def("parallel")]);
+    let late!: () => FakeResource;
+    const fail: FamilyLoader = async (context) => {
+      late = () => context.track(new FakeResource(), "texture");
+      throw new Error("one of two parallel parts failed");
+    };
+    (manager as unknown as { loaders: LoaderModules }).loaders.model = async () => fail;
+    await expect(manager.acquire("parallel", { consumer: "scene" }).ready).rejects.toThrow();
+    const resource = late(); // the other part finishes later
+    expect(resource.disposed).toBe(1);
+    expect(ledger.snapshot().kinds.texture?.live ?? 0).toBe(0);
   });
 });

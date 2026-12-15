@@ -1,10 +1,11 @@
 import { test, expect } from "../fixtures.js";
-import { gotoMotion, lab, motionLog, stats, waitScene } from "./motionHelpers.js";
+import { gotoMotion, holdToFull, lab, motionLog, stats, waitScene } from "./motionHelpers.js";
 import { evidenceShot } from "../rendering/renderHelpers.js";
 
 // Phase 02.4 — the three hold modes in a real browser (mouse, keyboard, synthetic lifecycle events).
 // Touch and multi-touch run in mobile.spec.js. Core semantics use the real 1.6 s timing; the
-// cancellation matrix uses the diagnostics override ?holdMs=400 (same machine, shorter charge).
+// cancellation matrix uses the diagnostics override ?holdMs=2000: long enough that a loaded machine still
+// sees "charging" before it interrupts the hold (Phase 02.6; it was 400 ms).
 
 const state = (page, mode) => lab(page, `hold-${mode}`, "state");
 const progress = (page, mode) => lab(page, `hold-${mode}`, "progress");
@@ -16,6 +17,21 @@ async function mouseDown(page, mode) {
   await page.mouse.down();
 }
 
+/**
+ * Records, inside the page, the state right after the control handled the next `type` event. Restoration
+ * lasts about 0.5 s, which is less than a round trip can take when the machine is loaded.
+ */
+async function stateAfter(page, type, mode, { loseContext = false } = {}) {
+  await page.evaluate(([event, name, lose]) => {
+    window.__stateAfter = null;
+    window.addEventListener(event, () => {
+      window.__stateAfter = window.__ZERO_TO_MOTION__.labs[name].state();
+      if (lose) window.__ZERO_TO_RENDERING__.loseContext();
+    }, { once: true });
+  }, [type, `hold-${mode}`, loseContext]);
+  return () => page.evaluate(() => window.__stateAfter);
+}
+
 test.describe("real timing (1.6 s)", () => {
   test.beforeEach(async ({ page }) => {
     await gotoMotion(page, "hold", { api: "hold-create", scene: "diagnostic/motion" });
@@ -24,8 +40,10 @@ test.describe("real timing (1.6 s)", () => {
   test("create: completed transformation persists after release", async ({ page }) => {
     await mouseDown(page, "create");
     await expect.poll(() => state(page, "create")).toBe("charging");
-    await page.waitForTimeout(1800);
-    expect(await state(page, "create")).toBe("completed");
+    const before = await page.evaluate(() => performance.now());
+    await holdToFull(page, "create");
+    // Never early: "charging" was observed before `before`, at most ~600 ms into the charge.
+    expect(await page.evaluate((t) => performance.now() - t, before)).toBeGreaterThan(1000);
     await page.mouse.up();
     await page.waitForTimeout(800);
     expect(await state(page, "create")).toBe("completed");
@@ -41,12 +59,12 @@ test.describe("real timing (1.6 s)", () => {
   for (const mode of ["decode", "transform"]) {
     test(`${mode}: complete while held, restore on release`, async ({ page }) => {
       await mouseDown(page, mode);
-      await page.waitForTimeout(1800);
-      expect(await state(page, mode)).toBe("active");
+      await holdToFull(page, mode);
       await expect(page.getByTestId(`hold-${mode}-result`)).toHaveAttribute("data-visible", "true");
       if (mode === "decode") await evidenceShot(page, "09a-decode-completed-while-held.jpg");
+      const afterRelease = await stateAfter(page, "pointerup", mode);
       await page.mouse.up();
-      await expect.poll(() => state(page, mode)).toBe("restoring");
+      expect(await afterRelease()).toBe("restoring");
       await expect.poll(() => state(page, mode), { timeout: 3000 }).toBe("idle");
       expect(await progress(page, mode)).toBe(0);
       await expect(page.getByTestId(`hold-${mode}-result`)).toHaveAttribute("data-visible", "false");
@@ -57,9 +75,25 @@ test.describe("real timing (1.6 s)", () => {
   test("early release reverses from the current progress in every mode", async ({ page }) => {
     for (const mode of ["create", "decode", "transform"]) {
       await mouseDown(page, mode);
-      await page.waitForTimeout(700);
+      // Released inside the page at the first frame above 0.3, and recorded at that instant: a round trip
+      // to a slow test process can take longer than the rest of the 1.6 s charge (Phase 02.6 Gate E).
+      // The real mouse button goes up afterwards; releases by the real mouse are covered above and below.
+      await page.evaluate((name) => {
+        const api = window.__ZERO_TO_MOTION__.labs[name];
+        window.__atRelease = null;
+        const control = document.querySelector(`[data-hold-card="${name.slice(5)}"] .hold-control`);
+        const box = control.getBoundingClientRect();
+        const tick = () => {
+          if (api.progress() <= 0.3) return requestAnimationFrame(tick);
+          window.__atRelease = { progress: api.progress(), state: api.state() };
+          control.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: 0, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }));
+        };
+        requestAnimationFrame(tick);
+      }, `hold-${mode}`);
+      await page.waitForFunction(() => window.__atRelease !== null);
       await page.mouse.up();
-      const at = await progress(page, mode);
+      const { progress: at, state: stateAtRelease } = await page.evaluate(() => window.__atRelease);
+      expect(stateAtRelease).toBe("charging");
       expect(at).toBeGreaterThan(0.25);
       expect(at).toBeLessThan(0.75);
       await expect.poll(() => state(page, mode), { timeout: 3000 }).toBe("idle");
@@ -74,8 +108,7 @@ test.describe("real timing (1.6 s)", () => {
       const target = document.querySelector('[data-hold-card="transform"] .hold-control');
       for (let i = 0; i < 5; i += 1) target.dispatchEvent(new KeyboardEvent("keydown", { key: " ", code: "Space", repeat: true, bubbles: true }));
     });
-    await page.waitForTimeout(1800);
-    expect(await state(page, "transform")).toBe("active");
+    await holdToFull(page, "transform");
     await page.keyboard.up("Space");
     await expect.poll(() => state(page, "transform"), { timeout: 3000 }).toBe("idle");
     const started = (await motionLog(page)).filter((e) => e.owner === "lab:hold-transform" && e.type === "hold-started");
@@ -134,9 +167,9 @@ test.describe("real timing (1.6 s)", () => {
   });
 });
 
-test.describe("cancellation matrix (holdMs=400)", () => {
+test.describe("cancellation matrix (holdMs=2000)", () => {
   test.beforeEach(async ({ page }) => {
-    await gotoMotion(page, "hold", { api: "hold-create", query: "?holdMs=400", scene: "diagnostic/motion" });
+    await gotoMotion(page, "hold", { api: "hold-create", query: "?holdMs=2000", scene: "diagnostic/motion" });
   });
 
   const keyHold = async (page, mode) => {
@@ -179,10 +212,15 @@ test.describe("cancellation matrix (holdMs=400)", () => {
     expect(await lab(page, "hold-transform", "lastCancelReason")).toBe("dialog-opened");
     await page.mouse.up();
     await page.keyboard.press("Escape");
+    // Closed before it is opened again: a request while the close event is pending would do nothing.
+    // The element hides before its queued "close" event runs; the content is removed once the page has
+    // handled that event, so this waits for the event itself.
+    await expect(page.getByRole("dialog", { name: "Test dialog" })).toBeHidden();
+    await expect(page.locator("#hold-dialog-title")).toHaveCount(0);
     await expect.poll(() => state(page, "transform")).toBe("idle");
     await keyHold(page, "decode");
     await lab(page, "hold", "openDialog");
-    expect(await lab(page, "hold-decode", "lastCancelReason")).toMatch(/focus-lost|dialog-opened/);
+    await expect.poll(() => lab(page, "hold-decode", "lastCancelReason")).toMatch(/focus-lost|dialog-opened/);
     await page.keyboard.up("Enter");
     await page.keyboard.press("Escape");
 
@@ -217,15 +255,18 @@ test.describe("cancellation matrix (holdMs=400)", () => {
     expect(await state(page, "decode")).toBe("idle"); // never resumes by itself
 
     await keyHold(page, "transform");
-    await page.waitForTimeout(500);
+    await holdToFull(page, "transform");
+    // The loss is triggered in the page right after the release: the restoration lasts about 0.5 s, less
+    // than a round trip to the test process can take on a loaded machine.
+    const atLoss = await stateAfter(page, "keyup", "transform", { loseContext: true });
     await page.keyboard.up("Enter");
-    await expect.poll(() => state(page, "transform")).toBe("restoring");
-    await page.evaluate(() => window.__ZERO_TO_RENDERING__.loseContext());
+    expect(await atLoss()).toBe("restoring");
     await expect.poll(() => state(page, "transform"), { timeout: 3000 }).toBe("idle");
     await page.evaluate(() => window.__ZERO_TO_RENDERING__.restoreContext());
   });
 
   test("lost pointer capture and pointercancel resolve safely and clear ownership", async ({ page }) => {
+    const box = await control(page, "decode").boundingBox();
     await mouseDown(page, "decode");
     await expect.poll(() => state(page, "decode")).toBe("charging");
     await page.evaluate(() => {
@@ -234,6 +275,8 @@ test.describe("cancellation matrix (holdMs=400)", () => {
         try { target.releasePointerCapture(id); } catch { /* not this id */ }
       }
     });
+    // Pointer Events: a released capture is processed, and reported, before the NEXT pointer event.
+    await page.mouse.move(box.x + box.width / 2 + 2, box.y + box.height / 2);
     await expect.poll(() => lab(page, "hold-decode", "lastCancelReason")).toBe("lost-capture");
     expect(await lab(page, "hold-decode", "owner")).toBeNull();
     await page.mouse.up();
@@ -253,7 +296,7 @@ test.describe("cancellation matrix (holdMs=400)", () => {
 
   test("navigation during a hold and at completion cancels and cleans up", async ({ page }) => {
     await keyHold(page, "decode");
-    await page.waitForTimeout(450); // at completion (400 ms)
+    await holdToFull(page, "decode"); // at completion
     await page.getByRole("navigation", { name: "Motion labs" }).getByRole("link", { name: "unified", exact: true }).click();
     await page.keyboard.up("Enter");
     await expect.poll(() => page.evaluate(() => Boolean(window.__ZERO_TO_MOTION__.labs["hold-decode"]))).toBe(false);
@@ -265,6 +308,7 @@ test.describe("cancellation matrix (holdMs=400)", () => {
   });
 
   test("reduced-motion change during a hold cancels it", async ({ page }) => {
+    // Still charging: a completed Create would correctly persist instead of being cancelled.
     await keyHold(page, "create");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect.poll(() => lab(page, "hold-create", "lastCancelReason")).toBe("reduced-motion-changed");

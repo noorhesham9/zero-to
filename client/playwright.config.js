@@ -48,7 +48,7 @@ export default defineConfig({
     // Phase 02.4 motion, interaction and hybrid composition tests (diagnostics build).
     {
       name: "motion-desktop",
-      testMatch: /motion[\\/](unified|scroll|hold|composition|transitions|stress|fallback)\.spec\.js/,
+      testMatch: /motion[\\/](unified|scroll|hold|composition|transitions|stress|fallback|sampling)\.spec\.js/,
       use: { ...devices["Desktop Chrome"], baseURL: DIAGNOSTICS_URL },
     },
     {
@@ -59,7 +59,7 @@ export default defineConfig({
     // Phase 02.5 asset loading, ownership, adaptive quality and integration tests (diagnostics build).
     {
       name: "assets-desktop",
-      testMatch: /assets[\\/](loading|quality|integration|stress)\.spec\.js/,
+      testMatch: /assets[\\/](loading|quality|quality-hardening|transition-quality|journey|integration|stress)\.spec\.js/,
       use: { ...devices["Desktop Chrome"], baseURL: DIAGNOSTICS_URL },
     },
     {
@@ -77,7 +77,7 @@ export default defineConfig({
     ...(process.env.ZT_EVIDENCE_DIR
       ? [{
           name: "rendering-evidence",
-          testMatch: /(rendering|motion|assets)[\\/]evidence\.recording\.js/,
+          testMatch: /(rendering|motion|assets)[\\/]evidence\.recording\.js|assets[\\/]journey\.spec\.js/,
           use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 720 }, baseURL: DIAGNOSTICS_URL, video: { mode: "on", size: { width: 1280, height: 720 } } },
         }]
       : []),
@@ -86,7 +86,7 @@ export default defineConfig({
     ...(process.env.ZT_HARDWARE_GPU
       ? [{
           name: "hardware-gpu-chrome",
-          testMatch: /hardware[\\/]hardware-(gpu|composition|assets)\.smoke\.js/,
+          testMatch: /hardware[\\/]hardware-(gpu|composition|assets|quality)\.smoke\.js/,
           use: {
             ...devices["Desktop Chrome"], channel: "chrome", headless: false, viewport: { width: 1280, height: 720 }, baseURL: DIAGNOSTICS_URL,
             // Playwright normally keeps hidden and occluded pages running; drop only those automation

@@ -71,7 +71,7 @@ function fakeScene(id: string) {
   return { definition, state };
 }
 
-function setup(ids = ["a", "b", "c"]) {
+function setup(ids = ["a", "b", "c"], prepareTimeoutMs?: number) {
   const registry = new SceneRegistry();
   const scenes = Object.fromEntries(ids.map((id) => [id, fakeScene(id)]));
   for (const scene of Object.values(scenes)) registry.register(scene.definition);
@@ -81,6 +81,7 @@ function setup(ids = ["a", "b", "c"]) {
   let maxActive = 0;
   const activations: string[] = [];
   const director = new SceneDirector({
+    prepareTimeoutMs,
     registry,
     ledger,
     shared: new SharedResourceRegistry(ledger),
@@ -350,5 +351,33 @@ describe("Scene Director", () => {
     director.request("a");
     await flush();
     expect(director.getSnapshot().activeId).toBe("a");
+  });
+
+  it("a preparation that never settles ends in failure after the limit; its late result never activates (Phase 02.6)", async () => {
+    const { director, scenes, ledger, events, activations } = setup(["a", "b"], 80);
+    scenes.a.state.prepareGate = deferred();
+    director.request("a");
+    await vi.waitFor(() => expect(director.getSnapshot().status).toBe("failed"), { timeout: 3000 });
+    expect(director.getSnapshot()).toMatchObject({ activeId: null, pendingId: null, failedId: "a" });
+    expect(scenes.a.state.signals[0].aborted).toBe(true);
+    expect(scenes.a.state.resources[0].disposed).toBe(1);
+    director.request("b");
+    scenes.a.state.prepareGate.resolve();
+    await flush();
+    expect(director.getSnapshot().activeId).toBe("b");
+    expect(activations).toEqual(["b"]);
+    expect(events.some((event) => event.type === "discard-late" && event.sceneId === "a")).toBe(true);
+    expect(ledger.disposalErrors).toBe(0);
+    // A module that never loads is limited in the same way, and a retry is possible.
+    scenes.a.state.loadGate = deferred();
+    director.request("a");
+    await vi.waitFor(() => expect(director.getSnapshot().status).toBe("failed"), { timeout: 3000 });
+    scenes.a.state.loadGate = null;
+    scenes.a.state.prepareGate = null;
+    director.retryFailed();
+    await flush();
+    expect(director.getSnapshot().activeId).toBe("a");
+    await new Promise((resolve) => setTimeout(resolve, 150)); // the limit does not outlive preparation
+    expect(director.getSnapshot().status).toBe("active");
   });
 });

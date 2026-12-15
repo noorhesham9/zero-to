@@ -1,5 +1,5 @@
 import { test, expect } from "../fixtures.js";
-import { gotoMotion, lab, stats, waitScene } from "./motionHelpers.js";
+import { gotoMotion, holdToFull, lab, stats, waitScene } from "./motionHelpers.js";
 
 // Phase 02.4 — React StrictMode (development server): double effect runs must not create duplicate
 // hold machines, scopes, ScrollTriggers, ticker listeners or completions.
@@ -12,7 +12,7 @@ test("hold, scroll and composition labs survive StrictMode double effects withou
   const control = page.locator('[data-hold-card="create"] .hold-control');
   await control.focus();
   await page.keyboard.down("Enter");
-  await page.waitForTimeout(600);
+  await holdToFull(page, "create");
   await page.keyboard.up("Enter");
   expect(await lab(page, "hold-create", "state")).toBe("completed");
   expect(await lab(page, "hold-create", "completions")).toBe(1);

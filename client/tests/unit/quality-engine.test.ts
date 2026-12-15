@@ -77,7 +77,11 @@ describe("Quality controller", () => {
     expect(controller.getSnapshot().effectiveTier).toBe("balanced");
     feed(controller, 8, 2000);
     expect(controller.getSnapshot().effectiveTier).toBe("high");
-    feed(controller, 40, 6500); // second downgrade from high → locked
+    // Phase 02.6: the upgrade to High is now a bounded trial and a failed trial rolls back after
+    // trialRollbackSustainMs without waiting for the cooldown, so 2 s of 40 ms frames suffice (the
+    // Phase 02.5 version fed 6.5 s; the rest of that time would now be measured against Balanced's
+    // own budget). The assertions are unchanged.
+    feed(controller, 40, 2000); // second downgrade from high (a trial rollback) → locked
     expect(controller.getSnapshot()).toMatchObject({ effectiveTier: "balanced", lockedTiers: ["high"] });
     feed(controller, 5, 120_000);
     expect(controller.getSnapshot().effectiveTier).toBe("balanced");
