@@ -1,0 +1,209 @@
+.origin-arrival {
+  position: absolute;
+  inset: 0;
+  --pad: 4.2vw;
+  color: #fcf7ed;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #010410bb, #01041065 37%, transparent 61%),
+    linear-gradient(
+      0deg,
+      #030414aa,
+      transparent 22%,
+      transparent 80%,
+      #0304147a
+    );
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+.origin-arrival header,
+.origin-arrival .folio,
+.origin-arrival .actions {
+  position: absolute;
+  display: flex;
+  align-items: center;
+}
+.origin-arrival header {
+  top: 6%;
+  left: var(--pad);
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+.origin-arrival header img {
+  height: clamp(34px, 5vh, 54px);
+  filter: brightness(2);
+}
+.origin-arrival .folio {
+  text-shadow: 0 1px 4px #000;
+  top: 7%;
+  right: var(--pad);
+  font:
+    11px Consolas,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  gap: 12px;
+}
+.origin-arrival .folio i {
+  width: 7px;
+  height: 7px;
+  background: #ff7548;
+  border-radius: 50%;
+}
+.origin-arrival h1 {
+  position: absolute;
+  left: var(--pad);
+  top: 45%;
+  transform: translateY(-50%);
+  margin: 0;
+  letter-spacing: -0.036em;
+  font:
+    400 min(9.5vw, 17vh) / 1 Anton,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.origin-arrival h1 > span {
+  display: block;
+  white-space: nowrap;
+  clip-path: inset(0 0 calc((1 - var(--show)) * 100%) 0);
+  transform: translateY(calc((1 - var(--show)) * 50%));
+}
+.origin-arrival h1 > span + span {
+  font-size: 0.84em;
+  margin-top: 0.02em;
+}
+.origin-arrival h1 em {
+  font: italic 0.74em Georgia;
+  letter-spacing: -0.08em;
+  vertical-align: 0.07em;
+}
+.origin-arrival .dot {
+  color: #ff7548;
+}
+.origin-arrival .actions {
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 7%;
+  justify-content: space-between;
+}
+.origin-arrival .explore,
+.origin-arrival .explore:hover {
+  background: #faf6ee;
+  color: #08090d;
+  padding: 0 24px;
+  border-radius: 70px;
+  height: 54px;
+  font: 600 15px Arial;
+  gap: 30px;
+  cursor: pointer;
+}
+.origin-arrival .create,
+.origin-arrival .create:hover {
+  border-radius: 70px;
+  gap: 18px;
+  height: auto;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  background: none;
+}
+.origin-arrival .create b {
+  text-shadow: 0 1px 5px #040617;
+  text-transform: uppercase;
+  font:
+    12px Consolas,
+    monospace;
+  letter-spacing: 0.115em;
+}
+.origin-arrival .create i {
+  border-radius: 50%;
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-content: center;
+  position: relative;
+  background: #11132042;
+  border: 1px solid #ffffff9e;
+}
+.origin-arrival .create i:before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: conic-gradient(#ff7548 var(--arc, 0deg), transparent 0deg);
+  mask: radial-gradient(transparent 62%, #000 64%);
+}
+.origin-arrival .create u {
+  width: 18px;
+  height: 18px;
+  background: #ff7548;
+  border-radius: 50%;
+  box-shadow: 0 0 19px #ff713988;
+}
+@media (max-aspect-ratio: 1/1) {
+  .origin-arrival {
+    --pad: 6vw;
+    background:
+      linear-gradient(0deg, #050516a8, transparent 30%),
+      linear-gradient(#0204157d, transparent 43%);
+  }
+  .origin-arrival header {
+    top: 4.5%;
+    font-size: 11px;
+    gap: 8px;
+  }
+  .origin-arrival .folio {
+    top: 6%;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    gap: 5px;
+  }
+  .origin-arrival h1 {
+    font-size: min(16.4vw, 12vh);
+    top: 14%;
+    transform: none;
+  }
+  .origin-arrival .actions {
+    bottom: 5.5%;
+  }
+  .origin-arrival .explore,
+  .origin-arrival .explore:hover {
+    font-size: 13px;
+    gap: 13px;
+    padding: 0 16px;
+    height: 46px;
+  }
+  .origin-arrival .create i {
+    height: 51px;
+    width: 51px;
+  }
+  .origin-arrival .create b {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .origin-arrival .create,
+  .origin-arrival .create:hover {
+    gap: 9px;
+  }
+}
+@media (max-height: 460px) {
+  .origin-arrival .actions {
+    bottom: 3%;
+  }
+  .origin-arrival .create i {
+    width: 42px;
+    height: 42px;
+  }
+  .origin-arrival .explore,
+  .origin-arrival .explore:hover {
+    height: 38px;
+  }
+  .origin-arrival .folio {
+    font-size: 9px;
+  }
+  .origin-arrival header {
+    font-size: 11px;
+  }
+}

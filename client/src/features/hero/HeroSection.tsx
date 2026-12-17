@@ -1,12 +1,20 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { sectionHref, sections } from "../../app/routing/routes";
 import { PillButton, PillLink } from "../../components/ui/Pill";
 import { ModalDialog } from "../../components/ui/ModalDialog";
 
+const Entrance = lazy(() => import("../../experience/entrance/Entrance").catch(() => ({default: FallbackHero})));
+
+export function HeroSection() {
+  return <Suspense fallback={<div className="origin-pending"><i className="origin-seed" /></div>}>
+    <Entrance fallback={<FallbackHero />} />
+  </Suspense>;
+}
+
 // Temporary baseline hero (retained from Phase 02.0). NOT the V3 Hero, which is built in
 // Phase 04 with the approved headline. The title is the original committed copy.
 // The showreel <video> element exists only while the dialog is open (no video at initial load).
-export function HeroSection() {
+function FallbackHero() {
   const [playing, setPlaying] = useState(false);
   return (
     <section className="hero" id={sections.home} data-theme="origin" aria-labelledby="hero-heading">

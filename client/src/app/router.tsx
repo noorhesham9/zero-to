@@ -65,7 +65,7 @@ export const router = createBrowserRouter([
     element: <AppShell />,
     errorElement: <RouteError />,
     children: [
-      { index: true, element: <HomePage /> },
+      { index: true, element: <HomePage />, handle: {scene: "origin"} },
       { path: "work", element: <WorkArchivePage /> },
       { path: "work/:slug", element: <ProjectPage /> },
       ...developmentRoutes,

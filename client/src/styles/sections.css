@@ -118,3 +118,6 @@ details[open] .plus::after { transform: rotate(0); }
   .hero-inner { min-height: 0; }
   .page-pad { min-height: 0; }
 }
+
+.origin-pending { position: fixed; inset: 0; background: #08090d; }
+.app:has(.origin-pending) .site-header { visibility: hidden; }
