@@ -2,11 +2,12 @@ import { lazy, Suspense, useState } from "react";
 import { sectionHref, sections } from "../../app/routing/routes";
 import { PillButton, PillLink } from "../../components/ui/Pill";
 import { ModalDialog } from "../../components/ui/ModalDialog";
+import { journeyHeight } from "../../experience/journey/length";
 
 const Entrance = lazy(() => import("../../experience/entrance/Entrance").catch(() => ({default: FallbackHero})));
 
 export function HeroSection() {
-  return <Suspense fallback={<div className="origin-pending"><i className="origin-seed" /></div>}>
+  return <Suspense fallback={<div style={{ height: journeyHeight }}><div className="origin-pending"><i className="origin-seed" /></div></div>}>
     <Entrance fallback={<FallbackHero />} />
   </Suspense>;
 }

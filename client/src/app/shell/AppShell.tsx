@@ -12,20 +12,23 @@ import { SiteFooter } from "./SiteFooter";
 //   base background (body) → scene host (empty) → semantic DOM (header/main/footer)
 //   → navigation → menus/dialogs (native top layer) → announcements (visually hidden)
 // Scroll positions are stored per history entry key. The entry the document was loaded into always
-// has the key "default", whatever its URL, so that key alone cannot tell entries apart. A fresh
-// visit therefore gets a key of its own and is never restored (it starts at the top, or at its
-// #hash target); a reload or a back/forward document load restores the position saved for its URL.
-const documentLoadKey = (() => {
+// has the key "default", whatever its URL, so such entries are kept by URL. A fresh visit forgets
+// what an earlier visit saved for its URL (it starts at the top, or at its #hash target); a reload
+// or a back/forward document load restores the position this one leaves behind.
+const POSITIONS = "react-router-scroll-positions"; // the router's own storage key
+const urlKey = (location: Pick<Location, "pathname" | "search" | "hash">) => `${location.pathname}${location.search}${location.hash}`;
+(function forgetEarlierVisit() {
   const navigation = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
-  return navigation && navigation.type !== "navigate" ? null : `fresh-${Date.now()}`;
+  if (navigation && navigation.type !== "navigate") return;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(POSITIONS) ?? "{}") as Record<string, number>;
+    delete saved[urlKey(window.location)];
+    sessionStorage.setItem(POSITIONS, JSON.stringify(saved));
+  } catch {
+    // Storage is blocked or damaged: there is nothing to restore either.
+  }
 })();
-// Entries the browser creates outside the router (a #hash typed into the address bar) also have
-// the key "default", so the URL is part of the key as well.
-const scrollKey = (location: Location) => {
-  if (location.key !== "default") return location.key;
-  const url = `${location.pathname}${location.search}${location.hash}`;
-  return documentLoadKey ? `${documentLoadKey}:${url}` : url;
-};
+const scrollKey = (location: Location) => (location.key === "default" ? urlKey(location) : location.key);
 
 export function AppShell() {
   return (

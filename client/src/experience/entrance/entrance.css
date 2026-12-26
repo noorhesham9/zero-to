@@ -5,12 +5,25 @@
 }
 .origin-window {
   position: relative;
-  height: 100dvh;
   color: #f5f4f0;
   font:
     13px Arial,
     sans-serif;
   font-synthesis: initial;
+}
+/* The journey is one tall section; this is the viewport that travels with it
+   and receives the pointer for the shared canvas behind the page. */
+.origin-surface {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+.origin-surface > .hero {
+  height: 100%;
 }
 .origin-loading,
 .origin-loading canvas {
@@ -79,39 +92,34 @@
     font-size: 42px;
   }
 }
+/* While the journey is on screen its own navigation is the only one. */
 .app:has(.origin-window) .site-header {
   position: fixed;
   inset: 0 0 auto;
 }
-.app:has(.origin-window[data-top="true"]) .site-header:not(:focus-within) {
-  transform: translateY(-110%);
+.app:has(.origin-window[data-place="journey"]) .site-header {
+  visibility: hidden;
+}
+html:has(.origin-window) {
+  scrollbar-width: none;
+}
+html:has(.origin-window)::-webkit-scrollbar {
+  display: none;
 }
 html:has(.origin-window[data-playing="true"]) {
   overflow: hidden;
 }
 .app:has(.origin-window[data-playing="true"])
-  :is(.site-header, .site-footer, .origin-window ~ *) {
+  :is(.site-footer, .origin-window ~ *) {
   visibility: hidden;
 }
-.origin-arrival button {
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 42px;
-  border: none;
+/* A phone's address bar must not resize the scene each time it moves. */
+.app:has(.origin-window) .layer--scene {
+  bottom: auto;
+  height: 100vh;
+  height: 100lvh;
+  transition: opacity 0.4s;
 }
-.origin-arrival button.create {
-  padding: 0;
-}
-.origin-arrival svg {
-  width: 18px;
-  height: 18px;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  fill: none;
-}
-.origin-arrival h1 {
-  text-wrap: initial;
-  overflow-wrap: normal;
+.app:has(.origin-window[data-cut]) .layer--scene {
+  opacity: 0;
 }

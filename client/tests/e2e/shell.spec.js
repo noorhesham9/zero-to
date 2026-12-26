@@ -144,13 +144,14 @@ test.describe("responsive layout without horizontal overflow", () => {
   }
 });
 
-test("initial load requests one script, one stylesheet, no video and no full-size artwork", async ({ page }) => {
+test("initial load without WebGL 2 requests only the entry and entrance shell, no video and no full-size artwork", async ({ page }) => {
   const requests = [];
   page.on("request", (request) => requests.push(new URL(request.url()).pathname));
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  expect(requests.filter((path) => path.endsWith(".js"))).toHaveLength(1);
-  expect(requests.filter((path) => path.endsWith(".css"))).toHaveLength(1);
+  const chunks = (extension) => requests.filter((path) => path.endsWith(extension)).map((path) => path.split("/").pop().split("-")[0]).sort();
+  expect(chunks(".js")).toEqual(["Entrance", "index", "renderDiagnostics"]);
+  expect(chunks(".css")).toEqual(["Entrance", "index"]);
   expect(requests.filter((path) => /\.(mp4|webm)$/.test(path))).toEqual([]);
   expect(requests.filter((path) => /^\/project\d\w*\.jpeg$/.test(path))).toEqual([]);
 });

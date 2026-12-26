@@ -1,35 +1,31 @@
 import { motionScheduler } from "../motion/gsapRuntime";
+import type { Journey } from "../journey/journey";
 import { end } from "./timing";
 
-export function newTake() {
+export function newTake(journey: Journey, direct: boolean) {
   return {
-    visible: true,
+    journey,
+    /** True when this preparation has no entrance film (repeat visit, deep link, reduced motion). */
+    direct,
     film: 2,
     visual: 0,
     ready: false,
     failed: false,
     assembled: false,
     font: false,
+    hero: 0,
     pictures: null as ImageBitmap[] | null,
     transfer: () => 0,
     releasePictures: () => {},
     project: undefined as
       | undefined
       | ((x: number, y: number, z: number) => number[]),
-    live: {
-      age: 0,
-      px: 0,
-      py: 0,
-      x: 0,
-      y: 0,
-      hold: 0,
-      redraw: () => motionScheduler.requestRender(),
-    },
+    redraw: () => motionScheduler.requestRender(),
     arrive() {
       this.film = end;
       this.visual = 1;
       this.releasePictures();
-      this.live.redraw();
+      this.journey.arrive();
     },
   };
 }

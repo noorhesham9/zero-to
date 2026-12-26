@@ -1,0 +1,398 @@
+/* The journey's own navigation, taken from the approved creative engine and
+   scoped to it. It lives in the journey's sticky viewport. */
+.journey-hud {
+  --rail: clamp(58px, 5vw, 88px);
+  --bar: clamp(54px, 8vh, 92px);
+  position: absolute;
+  inset: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  border: 1px solid transparent;
+  border-radius: 20px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+  box-shadow: 0 0 0 22px #01051868;
+}
+.journey-hud::after {
+  pointer-events: none;
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    107deg,
+    #ffeed9 0%,
+    #fff9 7%,
+    #f6efff48 16%,
+    #fffaf5a8 30%,
+    #cadbff63 48%,
+    #a4bbdd47 65%,
+    #fff7e5da 92%,
+    #fff9 100%
+  );
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.journey-hud button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.14em;
+  min-height: 44px;
+  min-width: 44px;
+  pointer-events: auto;
+}
+.journey-hud :focus-visible {
+  outline: 2px solid #ff904e;
+  outline-offset: -3px;
+}
+.journey-hud aside,
+.journey-hud nav {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  background: #030915b8;
+  backdrop-filter: blur(12px);
+}
+.journey-hud aside {
+  width: var(--rail);
+  inset: 0 auto 0 0;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid #fff4;
+  border-radius: 0 15px 15px 0;
+}
+.journey-hud nav {
+  inset: 0 0 auto var(--rail);
+  height: var(--bar);
+  justify-content: center;
+  gap: 2.9vw;
+  border-bottom: 1px solid #fff3;
+  font-size: clamp(10px, 0.92vw, 17px);
+  letter-spacing: 0.13em;
+}
+.journey-hud nav button,
+.journey-hud nav a,
+.journey-hud nav span {
+  position: relative;
+  font-size: inherit;
+  padding: 0 1.6em;
+}
+.journey-hud .hud-home:before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1.18em) 0;
+  border-radius: 30px;
+  border: 1px solid #ffb553;
+  box-shadow:
+    0 0 13px #ff8d2277,
+    inset 0 0 10px #ff782266;
+}
+.journey-hud .hud-brand img {
+  width: clamp(28px, 2.4vw, 53px);
+  display: block;
+  filter: brightness(2);
+}
+.journey-hud .hud-brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.journey-hud .hud-brand b {
+  display: none;
+}
+.journey-hud aside:before,
+.journey-hud aside:after {
+  content: "";
+  width: 1px;
+  background: #fffb;
+  height: 28%;
+}
+.journey-hud aside:before {
+  order: 2;
+}
+.journey-hud .hud-brand {
+  order: 3;
+}
+.journey-hud aside:after {
+  order: 4;
+}
+.journey-hud .hud-sound {
+  order: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-bottom: 10px;
+}
+.journey-hud .hud-sound i {
+  width: 2px;
+  height: var(--h);
+  background: white;
+  border-radius: 4px;
+}
+.journey-hud .hud-sound[aria-pressed="true"] i {
+  animation: hud-wave 0.54s infinite alternate ease-in-out;
+  animation-delay: var(--d);
+}
+@keyframes hud-wave {
+  from {
+    transform: scaleY(0.34);
+  }
+  to {
+    transform: scaleY(1.36);
+  }
+}
+.journey-hud .hud-menu {
+  height: var(--bar);
+  font-size: 22px;
+}
+.journey-hud .hud-down {
+  position: absolute;
+  bottom: 2.2%;
+  right: 2%;
+  font-size: 12px;
+  text-shadow: 0 1px 5px #000;
+  letter-spacing: 0.25em;
+  padding: 0 12px;
+  background: transparent;
+}
+.journey-hud .hud-down:after {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin: 0 3px 3px 12px;
+  transform: rotate(45deg);
+  border: solid #ff9819;
+  border-width: 0 2px 2px 0;
+}
+@media (max-aspect-ratio: 91/100), (max-width: 760px) {
+  .journey-hud nav,
+  .journey-hud aside:before,
+  .journey-hud aside:after {
+    display: none;
+  }
+  .journey-hud aside {
+    width: 100%;
+    inset: 0 0 auto;
+    height: 60px;
+    flex-direction: row-reverse;
+    padding: 0 8px;
+    border: 0;
+    border-bottom: 1px solid #fff4;
+  }
+  .journey-hud .hud-brand img {
+    width: 24px;
+  }
+  .journey-hud .hud-brand b {
+    display: block;
+    font: 900 17px Arial;
+    letter-spacing: -0.04em;
+  }
+  .journey-hud .hud-menu {
+    height: 44px;
+  }
+  .journey-hud .hud-sound {
+    position: absolute;
+    /* The bar is its positioning box; the button sits at the foot of the frame. */
+    top: calc(
+      100svh - 54px - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom))
+    );
+    left: 11px;
+    background: #03091680;
+    border-radius: 30px;
+    margin: 0;
+  }
+  .journey-hud aside {
+    backdrop-filter: none;
+  }
+  .journey-hud .hud-down {
+    bottom: 10px;
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-hud .hud-sound i {
+    animation: none !important;
+  }
+}
+@media (min-aspect-ratio: 6/5) and (min-width: 761px) {
+  .journey-hud {
+    --rail: clamp(60px, 5.45vw, 94px);
+    --bar: clamp(54px, 7.35vh, 90px);
+  }
+  .journey-hud nav {
+    backdrop-filter: blur(1px);
+    background: linear-gradient(90deg, #01071660, #010716aa 45%, #0107166e);
+    border-bottom: 1px solid;
+    border-image: linear-gradient(
+        90deg,
+        transparent,
+        #789bde48 20%,
+        #d0dfffb3 62%,
+        #c2d0fc4a 83%,
+        transparent
+      )
+      1;
+    gap: 3.5vw;
+    padding-left: 5vw;
+  }
+  .journey-hud .hud-down {
+    bottom: 5.8%;
+    font-size: clamp(12px, 0.89vw, 16px);
+    text-shadow:
+      0 1px 4px #000,
+      0 0 9px #000;
+  }
+  .journey-hud aside {
+    background: linear-gradient(180deg, #020914ec, #030913df, #020914f5);
+    border: 1px solid #fff2;
+    border-top-color: #fff8;
+    border-radius: 19px;
+  }
+  .journey-hud .hud-brand img {
+    width: clamp(31px, 2.83vw, 53px);
+  }
+  .journey-hud .hud-menu {
+    font-size: 26px;
+  }
+}
+.journey-hud aside,
+.journey-hud nav {
+  background: linear-gradient(180deg, #01061578, transparent);
+  backdrop-filter: blur(2px);
+}
+.journey-hud .hud-sound {
+  background: transparent;
+  border-radius: 0;
+  filter: drop-shadow(0 1px 4px #020515);
+}
+@media (max-aspect-ratio: 91/100), (max-width: 760px) {
+  .journey-hud aside {
+    background: linear-gradient(180deg, #01061596, #01061505);
+    backdrop-filter: none;
+    border-radius: 0;
+    height: clamp(54px, 8.6svh, 97px);
+    border: none;
+    padding: 0 3%;
+  }
+  .journey-hud aside::after {
+    content: "";
+    display: block;
+    position: absolute;
+    inset: auto 5% 0;
+    width: 90%;
+    height: 1px;
+    background: linear-gradient(90deg, #e2edff61, #5e94fd78, #e2edff61);
+  }
+  .journey-hud .hud-brand b {
+    font-size: clamp(14px, 3.95vw, 25px);
+  }
+  .journey-hud .hud-brand img {
+    width: clamp(18px, 5.1vw, 29px);
+  }
+  .journey-hud .hud-menu {
+    font-size: clamp(22px, 5vw, 34px);
+  }
+  .journey-hud .hud-down {
+    font-size: clamp(10px, 2vw, 14px);
+  }
+}
+@media (min-aspect-ratio: 91/100) and (max-width: 1199px) {
+  .journey-hud nav {
+    font-size: clamp(9px, 1.09vw, 12px);
+    gap: 2vw;
+  }
+}
+@media (min-aspect-ratio: 91/100) and (min-width: 761px) {
+  .journey-hud aside {
+    background: linear-gradient(110deg, #010612f5, #030c1ae8);
+  }
+  .journey-hud .hud-down {
+    bottom: 3.5%;
+    right: 3.3%;
+  }
+}
+.journey-hud .hud-sound,
+.journey-hud .hud-brand,
+.journey-hud .hud-menu,
+.journey-hud .hud-down,
+.journey-hud nav button {
+  filter: drop-shadow(0 1px 2px #01061c) drop-shadow(0 1px 5px #01061ccc);
+}
+.journey-hud .hud-down {
+  bottom: 2.2%;
+}
+
+.journey-hud nav a,
+.journey-hud nav span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  letter-spacing: inherit;
+  pointer-events: auto;
+}
+.journey-menu {
+  background: #081023;
+  color: white;
+  border: 1px solid #fff6;
+  border-radius: 20px;
+  width: min(92%, 420px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 24px;
+  font:
+    14px Arial,
+    sans-serif;
+}
+.journey-menu::backdrop {
+  background: #040916ba;
+  backdrop-filter: blur(10px);
+}
+.journey-menu button,
+.journey-menu a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.14em;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 1px 6px;
+}
+.journey-menu :focus-visible {
+  outline: 2px solid #ff904e;
+  outline-offset: -3px;
+}
+.journey-menu div,
+.journey-menu nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #fff4;
+}
+.journey-menu nav,
+.journey-menu .hud-worlds {
+  flex-wrap: wrap;
+}
+.journey-menu span {
+  flex: 1;
+}
+.journey-menu p {
+  margin: 14px 0;
+  line-height: 1.65;
+  color: #b6cbe6;
+}

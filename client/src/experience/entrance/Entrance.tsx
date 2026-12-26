@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -9,37 +10,24 @@ import { sceneRegistry } from "../scenes/SceneRegistry";
 import { rendererController } from "../rendering/rendererState";
 import { directorSnapshotStore } from "../diagnostics/renderDiagnostics";
 import { motionScheduler } from "../motion/gsapRuntime";
+import { Hud } from "../journey/Hud";
+import { journeyHeight } from "../journey/length";
+import { stage, track } from "../journey/stage";
 import { channel } from "./channel";
 import { createProgress } from "./progress";
 import { createArt } from "./creation";
-import { end } from "./timing";
-import { Hero } from "./Arrival";
+import { reducedMotion, remember, skipsIntro } from "./intro";
+import { end, pathAt } from "./timing";
 import "./entrance.css";
 
 if (!sceneRegistry.has("origin"))
   sceneRegistry.register({
     id: "origin",
     kind: "hero",
-    label: "Origin Core / Hidden Identity",
+    label: "Opening: entrance and journey",
     load: () => import("./scene"),
   });
-const once = "zero-to:00a:seen";
-function seen() {
-  try {
-    return sessionStorage.getItem(once) === "yes";
-  } catch {
-    return false;
-  }
-}
-function remember() {
-  try {
-    sessionStorage.setItem(once, "yes");
-  } catch {
-    return;
-  }
-}
 const travel = (x: number) => 0.065 * x + 0.29 * x ** 3 + 0.075 * x ** 5;
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 export default function Entrance({ fallback }: { fallback: ReactNode }) {
   const renderer = useSyncExternalStore(
@@ -51,14 +39,13 @@ export default function Entrance({ fallback }: { fallback: ReactNode }) {
     directorSnapshotStore.get,
   );
   const take = useSyncExternalStore(channel.subscribe, channel.get);
-  const [skip, setSkip] = useState(
-    () => reduced.matches || seen() || !!location.hash || window.scrollY > 0,
-  );
+  const [skip, setSkip] = useState(skipsIntro);
   const bypass = useRef(skip);
   const [time, setTime] = useState(0);
   const [error, setError] = useState(false);
-  const [scrolled, setScrolled] = useState(window.scrollY > 10);
+  const [past, setPast] = useState(false);
   const section = useRef<HTMLElement>(null);
+  const surface = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const readout = useRef<HTMLDivElement>(null);
   const failed =
@@ -66,47 +53,56 @@ export default function Entrance({ fallback }: { fallback: ReactNode }) {
   const unavailable =
     failed ||
     renderer.status === "unsupported" ||
-    renderer.status === "context-lost" ||
     renderer.status === "shutdown";
+  // A lost context comes back: keep the journey's length, so the place on the
+  // page survives, and show the plain hero meanwhile.
+  const lost = renderer.status === "context-lost";
+  const away = unavailable || lost;
   const done = time >= end;
   function skipIntro() {
     bypass.current = true;
     setSkip(true);
     remember();
   }
+  useLayoutEffect(() => {
+    if (unavailable || !section.current || !surface.current) return;
+    stage.set({ section: section.current, surface: surface.current });
+    return () => stage.set(null);
+  }, [unavailable]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !done) skipIntro();
     };
     const onMotion = () => {
-      if (reduced.matches) skipIntro();
+      if (reducedMotion.matches) skipIntro();
     };
-    const onScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener("keydown", onKey);
-    window.addEventListener("scroll", onScroll);
-    reduced.addEventListener("change", onMotion);
+    reducedMotion.addEventListener("change", onMotion);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("scroll", onScroll);
-      reduced.removeEventListener("change", onMotion);
+      reducedMotion.removeEventListener("change", onMotion);
     };
   }, [done]);
   useEffect(() => {
-    if (!take || !section.current || unavailable) return;
-    const observer = new IntersectionObserver((entries) => {
-      take.visible = entries[0].isIntersecting;
-      if (take.visible) take.live.redraw();
-    });
-    observer.observe(section.current);
-    return () => observer.disconnect();
-  }, [take, unavailable]);
+    if (unavailable) return;
+    // The site header takes over once the journey has almost left the screen.
+    const onScroll = () => setPast(track.left < 0.15);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [unavailable]);
   useEffect(() => {
-    if (unavailable) {
+    if (away) {
       bypass.current = true;
       setTime(0);
       return;
     }
     if (!take) return;
+    if (take.direct) bypass.current = true;
     const advance = createProgress();
     let art: ReturnType<typeof createArt> | undefined;
     let elapsed = 0,
@@ -126,9 +122,12 @@ export default function Entrance({ fallback }: { fallback: ReactNode }) {
             ? 1
             : (22 +
                 (take.font ? 5 : 0) +
-                (take.pictures ? 6 : 0) +
-                take.transfer() +
-                (take.assembled ? 5 : 0)) /
+                (take.direct
+                  ? 70 * take.hero
+                  : (take.pictures ? 6 : 0) +
+                    take.transfer() +
+                    16 * take.hero +
+                    (take.assembled ? 5 : 0))) /
               100;
           const prev = take.visual;
           const p = (take.visual = advance(actual, step));
@@ -167,17 +166,18 @@ export default function Entrance({ fallback }: { fallback: ReactNode }) {
                 : Math.min(1, Math.max(0, (0.998 - p) / 0.035)),
             );
           }
-          if (take.ready && p > 0.79) take.live.redraw();
+          if (take.ready && p > 0.79) take.redraw();
           if (p < 1) return;
           art = undefined;
           take.releasePictures();
           remember();
         } else {
           take.film = Math.min(end, take.film + dt);
-          take.live.redraw();
+          take.redraw();
         }
         setTime(take.film);
         if (take.film === end) {
+          take.journey.arrive();
           remember();
           stop();
         }
@@ -191,7 +191,7 @@ export default function Entrance({ fallback }: { fallback: ReactNode }) {
       art = undefined;
       stop();
     };
-  }, [take, unavailable]);
+  }, [take, away]);
   if (unavailable)
     return (
       <>
@@ -204,50 +204,59 @@ export default function Entrance({ fallback }: { fallback: ReactNode }) {
         {fallback}
       </>
     );
+  // The navigation settles in with the end of the film.
+  const appear = Math.min(1, Math.max(0, (pathAt(time) - 5.18) / 1.17));
   return (
     <section
       ref={section}
-      id="home"
+      id={lost ? undefined : "home"}
       className="origin-window"
+      style={{ height: journeyHeight }}
       data-scene-presentation="window"
-      data-playing={!done}
-      data-top={!scrolled}
+      data-playing={!done && !skip}
+      data-arrived={done}
+      data-place={past || lost ? "page" : "journey"}
       aria-label="ZERO-TO"
-      onPointerMove={(e) => {
-        if (!done || !take) return;
-        const rect = e.currentTarget.getBoundingClientRect();
-        take.live.x = (2 * (e.clientX - rect.left)) / rect.width - 1;
-        take.live.y = 1 - (2 * (e.clientY - rect.top)) / rect.height;
-      }}
-      onPointerLeave={() => {
-        if (take) take.live.x = take.live.y = 0;
-      }}
     >
-      {time === 0 && (
-        <div className="origin-loading">
-          <canvas ref={canvas} aria-hidden="true" />
-          <div
-            ref={readout}
-            className="origin-percent"
-            role="progressbar"
-            aria-label="Loading"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={0}
-          >
-            <span>0</span>
-            <sup>%</sup>
-          </div>
-        </div>
-      )}
-      {!done && !skip && (
-        <button className="origin-skip" onClick={skipIntro}>
-          Skip Intro　↗
-        </button>
-      )}
-      {take && time > 0 && (
-        <Hero t={time} live={take.live} reduced={reduced.matches} />
-      )}
+      <div ref={surface} className="origin-surface">
+        {lost ? (
+          fallback
+        ) : (
+          <>
+            <h1 className="visually-hidden" tabIndex={-1}>
+              ZERO-TO · The Creative Dimension
+            </h1>
+            <p className="visually-hidden">Everything starts at zero.</p>
+            {time === 0 && (
+              <div className="origin-loading">
+                <canvas ref={canvas} aria-hidden="true" />
+                <div
+                  ref={readout}
+                  className="origin-percent"
+                  role="progressbar"
+                  aria-label="Loading"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={0}
+                >
+                  <span>0</span>
+                  <sup>%</sup>
+                </div>
+              </div>
+            )}
+            {!done && !skip && (
+              <button className="origin-skip" onClick={skipIntro}>
+                Skip Intro　↗
+              </button>
+            )}
+            <Hud
+              journey={take?.journey}
+              opacity={time ? appear : 0}
+              inert={!done || past}
+            />
+          </>
+        )}
+      </div>
     </section>
   );
 }

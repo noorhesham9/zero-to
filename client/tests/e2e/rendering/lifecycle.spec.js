@@ -29,13 +29,13 @@ const runtimeRequests = (page) => {
   return urls;
 };
 
-test("public routes stay DOM-only; the runtime loads lazily only when a scene is requested", async ({ page }) => {
+test("public routes without a scene stay DOM-only; the runtime loads lazily only when a scene is requested", async ({ page }) => {
   const requested = runtimeRequests(page);
   const consoleWarnings = [];
   page.on("console", (message) => {
     if (/multiple instances of three/i.test(message.text())) consoleWarnings.push(message.text());
   });
-  await page.goto("/");
+  await page.goto("/work"); // the homepage declares the opening journey, so it does start the renderer
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator("#scene-host")).toHaveAttribute("data-renderer-status", "dormant");
   await page.goto("/work/monstel");

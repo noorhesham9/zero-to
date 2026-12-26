@@ -17,7 +17,7 @@ const url = "http://127.0.0.1:4192/";
 const folder = "reports/entrance/";
 mkdirSync(folder, { recursive: true });
 const log = [];
-const arrival = '.origin-window[data-playing="false"]';
+const arrival = '.origin-window[data-arrived="true"]';
 async function pageFor(width) {
   const page = await browser.newPage({
     viewport: { width, height: width === 390 ? 844 : 720 },
@@ -51,10 +51,10 @@ async function pageFor(width) {
           Number(n?.dataset.actual ?? 0),
           Number(n?.dataset.visual ?? 0),
           n ? +n.firstElementChild.textContent : -1,
-          s.dataset.playing === "false",
+          s.dataset.arrived === "true",
           window.freed,
         ]);
-      if (!s || s.dataset.playing !== "false") requestAnimationFrame(sample);
+      if (!s || s.dataset.arrived !== "true") requestAnimationFrame(sample);
     };
     requestAnimationFrame(sample);
   });

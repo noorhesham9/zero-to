@@ -11,8 +11,8 @@ export const RENDERER_PARAMETERS: Readonly<Omit<WebGLRendererParameters, "canvas
   alpha: true,
   premultipliedAlpha: true,
   depth: true,
-  // No stencil buffer until a technique needs one (saves memory).
-  stencil: false,
+  // The street's billboards open into depth through stencil windows (journey/worlds.js).
+  stencil: true,
   // Do not force the discrete GPU on dual-GPU laptops for diagnostic content.
   powerPreference: "default",
   preserveDrawingBuffer: false,

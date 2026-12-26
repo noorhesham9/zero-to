@@ -18,6 +18,7 @@ test("with WebGL disabled in the browser the renderer fails once and the site st
 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2, name: "Our Services" })).toBeVisible();
+  await page.waitForLoadState("networkidle"); // the homepage asks for its scene; let that settle before leaving
   await page.goto("/work");
   await expect(page.getByRole("heading", { level: 1, name: "Work" })).toBeVisible();
   for (const slug of ["royal-tower", "aghnam-aldera", "efreshha-w-farfeshha", "monstel"]) {

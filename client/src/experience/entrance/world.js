@@ -1,4 +1,4 @@
-import { dimension } from './dimension'
+import { destination } from './destination'
 import { createCameraMotion } from './camera'
 import { pathAt } from './timing'
 import * as T from 'three'
@@ -90,7 +90,7 @@ export async function createWorld(pano) {
   const group = new T.Group(),
     { u, material, dispose } = await studio(pano,breathe)
   await breathe()
-  const beyond = dimension(u)
+  const beyond = destination(u)
   await breathe()
   const mirror = new T.WebGLRenderTarget(900, 512, { samples: 2 })
   const reflection = new T.PerspectiveCamera()
@@ -186,10 +186,10 @@ export async function createWorld(pano) {
     portal.rotation.z = 0.065 * j - 0.38
     await breathe()
   }
-  const floor = mesh(new T.PlaneGeometry(60, 50), material(night, 6))
+  const floor = mesh(new T.PlaneGeometry(60, 30.5), material(night, 6))
   floor.rotation.x = -Math.PI / 2
-  floor.position.set(0, -3.24, -25)
-  const moveCamera = createCameraMotion((cam, pose, m, align, live, drift) => {
+  floor.position.set(0, -3.24, -15.25) // ends with the last sheet, where the hero's own floor begins
+  const moveCamera = createCameraMotion((cam, pose, m, align) => {
     cam.fov = pose.fov
     const x =
       -0.92 * (1 - align) -
@@ -213,10 +213,10 @@ export async function createWorld(pano) {
     )
     cam.near = 0.025
     cam.far = 85
-    if (pose.x > 0) beyond.continueCamera(cam, m, live, drift, pose)
+    if (pose.x > 0) beyond.continueCamera(cam, m, pose)
   })
 
-  function update(seconds, cam, aspect, gl, scene, live, build = 1) {
+  function update(seconds, cam, aspect, gl, scene, build = 1) {
     const time = pathAt(seconds)
     const t = Math.min(3.5, time)
     entrance.visible = time < 6.38
@@ -278,11 +278,11 @@ export async function createWorld(pano) {
       c.position.y = -0.92 * (1 - align) - 1.1 * flight - foldIn*(.7+.12*i)
       c.position.x = i * 0.02 - 0.87 * (1 - align)
     })
-    moveCamera(cam, seconds, aspect, m, align, live)
+    moveCamera(cam, seconds, aspect, m, align)
     // Extend the entrance camera backwards along its viewing axis only before registration.
     if (build >= .79 && build < 1 && seconds === 2)
       cam.translateZ(cam.position.z * ((1-build)*.46 + 1.85*(1-build)**2))
-    beyond.update(time, cam, m, aspect, live)
+    beyond.update(time, cam, aspect)
     const follow = ease(3.5, 5.76, time)
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
@@ -306,16 +306,16 @@ export async function createWorld(pano) {
       const width = Math.min(980, Math.round(gl.domElement.width * 0.68))
       mirror.setSize(width, Math.min(1024, Math.round(width / aspect)))
       floor.visible = false
-      beyond.water.visible = false
       u.mirrorMap.value = null
       u.mirrored.value = 1
+      beyond.mirrored(true)
       gl.setRenderTarget(mirror)
       gl.clear()
       gl.render(scene, reflection)
       gl.setRenderTarget(target)
       floor.visible = true
-      beyond.water.visible = true
       u.mirrored.value = 0
+      beyond.mirrored(false)
       u.mirrorMap.value = mirror.texture
     }
     if (!entrance.visible) return
@@ -352,8 +352,8 @@ export async function createWorld(pano) {
     dispose()
   }
   return {
-    retireEntrance,
     group,
+    beyond,
     update,
     dispose() {
       retireEntrance()

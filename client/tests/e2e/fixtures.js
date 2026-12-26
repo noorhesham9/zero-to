@@ -22,7 +22,21 @@ const PAGE_ICON = "/Zero-To-logoWhite.svg"; // index.html, <link rel="icon">
 const QUALITY_PREFERENCE_KEY = "zero-to.experience.quality.v1";
 const PINNED_ULTRA = /[\\/](rendering|motion)[\\/]|hardware-(gpu|composition)\.smoke\.js$/;
 
+// The top-level suites cover the semantic site: routes, sections, forms, header and menu. Since the
+// opening journey was integrated, "/" plays it whenever WebGL 2 exists, so these suites run without
+// WebGL 2 and check the independent DOM fallback, whose content and header are unchanged. The journey
+// itself needs a real GPU and is covered by scripts/verify-entrance.mjs and scripts/verify-journey.mjs.
+const DOM_ONLY = /[\\/]e2e[\\/][\w-]+\.spec\.js$/;
+
 export const test = base.extend({
+  domOnly: [
+    async ({ page }, use, testInfo) => {
+      const off = DOM_ONLY.test(testInfo.file);
+      if (off) await page.addInitScript(() => Object.defineProperty(window, "WebGL2RenderingContext", { value: undefined }));
+      await use(off);
+    },
+    { auto: true },
+  ],
   pinnedQuality: [
     async ({ page }, use, testInfo) => {
       const pinned = PINNED_ULTRA.test(testInfo.file);

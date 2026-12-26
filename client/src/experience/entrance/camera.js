@@ -120,7 +120,7 @@ export function createCameraMotion(frame) {
     // gently over the approach and bridge the shorter bank reversal without
     // moving the camera off its spatial curve.
     function view(d) {
-      frame(probe, atDistance(d, aspect, m), m, 1, { px: 0, py: 0 }, 0)
+      frame(probe, atDistance(d, aspect, m), m, 1)
       probe.rotation.reorder('YXZ')
       return probe
     }
@@ -131,16 +131,16 @@ export function createCameraMotion(frame) {
     previousAspect = aspect
   }
 
-  return (cam, seconds, aspect, m, align, live) => {
+  return (cam, seconds, aspect, m, align) => {
     if (aspect !== previousAspect) prepare(aspect, m)
     if (seconds <= start || seconds >= join) {
       const t =
         seconds > 4.84 && seconds < 5 ? settle(seconds) : pathAt(seconds)
-      frame(cam, pose(t, aspect, m), m, align, live, live.age * 0.23)
+      frame(cam, pose(t, aspect, m), m, align)
       return
     }
     const d = travel(seconds)
-    frame(cam, atDistance(d, aspect, m), m, align, live, 0)
+    frame(cam, atDistance(d, aspect, m), m, align)
     if (d > seam - open && d < seam + close) cam.fov = lens(d)
     if (Math.abs(d - seam) < bank) {
       cam.rotation.set(rotation[0](d), rotation[1](d), rotation[2](d), 'YXZ')
